@@ -1,52 +1,133 @@
 # JWorkflow Workbench
 
-A local web application developers run on their own machine to author workflows for their Java project. Status: through M7 (release candidate; see the [acceptance ledger](verification/m7.md) for open manual and macOS evidence). Run it with `java -jar` on JDK 21+ on Windows or macOS. Coordinates: `org.jworkflow:jworkflow-workbench:0.1.0-SNAPSHOT`; Java packages: `org.jworkflow.workbench`. This directory has its own Spring Boot parent/build. It is not a root-reactor module and does not consume JDBC.
+A local web app for drawing jworkflow workflows as blocks, checking them, and wiring them into your Java project.
+It runs on your machine (`java -jar`, JDK 21+, Windows or macOS) and opens in your browser.
 
-## M2 project flow
+**Status:** release candidate (through milestone M7). Open manual and macOS evidence is tracked in the
+[acceptance ledger](verification/m7.md).
 
-Launch Workbench, enter one existing single-module Maven or Gradle Java project root, then select **Confirm project**. Workbench reads no project files before that confirmation. Review the detected build/Java/core profile and source bindings, confirm the proposed Java package and in-root workflow output, then save an incomplete draft explicitly. Drafts use `.jworkflow/workflow.jworkflow.json`; `.gitignore` changes are shown and require a separate approval. Relevant Java source changes refresh discovery automatically without executing Maven, Gradle or project classes.
+## Try it
 
-M2 recognizes Java records/classes by source text and proposes `*Event`, `*Listener`, and types implementing core `Command`. It does not resolve arbitrary build logic, inherited build properties or semantic transformations. Java target/core values it cannot prove are shown as unresolved. M3 adds the Blockly editor (keyboard insertion, inspector, outline), explicit Save, and Generate-only validation with a read-only Groovy preview and browser Wasm checks; see [M3 evidence](verification/m3.md). M4 adds reviewed source changes. Each step action gets a generated `StepHandler` listener, and a command record if the action is missing. The complete diff is approved as one set, applied with a journal and recovery, and the latest set can be reverted. The plan is written to `.jworkflow/integration-plan.md`; see [M4 evidence](verification/m4.md). M5 adds the assistant.
-- Text typed in the terminal goes to the fixed `gpt-6-astra` model over the OpenAI Responses API (`store=false`), only if `OPENAI_API_KEY` is set when Workbench starts.
-- The assistant sees only the files and workflow you share in the Assistant panel for this session.
-- It can propose block edits; you approve them, and one Undo reverts them.
-- `/clear` deletes the current conversation; `/cancel` stops a request and deletes its conversation.
-- Conversations are saved in `.jworkflow/conversations/`.
+From this directory:
 
-See [M5 evidence](verification/m5.md).
+```sh
+mvn -B -ntp package -DskipTests
+java -jar target/jworkflow-workbench-0.1.0-SNAPSHOT.jar samples/claim-routing
+```
 
-The offline user guide is bundled at `/guide.html` (linked in the page footer). Build a release with `node scripts/release.mjs` (output in `target/release/`).
+Your browser opens on the Workbench. Select **Confirm project**, and the
+[claim-routing](samples/README.md) workflow appears as blocks. Every workflow from the
+[examples](../jworkflow-example/README.md) has a [sample project](samples/README.md) like this one.
 
-M6 adds `/build` and `/test`.
-- **Confinement first:** they run only inside an OS sandbox that a self-test has proven for this project in this session. On Windows that's an AppContainer + Job Object; on macOS, `sandbox-exec`.
-- **Your approval every time:** each run needs approval of the exact command; output is kept only in memory.
-- **Current limits:** on Windows, `/build` and `/test` support Maven projects only (MVP scope; Gradle builds run outside Workbench), and macOS is not yet verified. See [M6 evidence](verification/m6.md).
+The project directory on the command line is only a suggestion. Workbench reads nothing until you confirm it in the
+browser.
 
-Requirements reference: [`docs/current-projects/jworkflow-workbench-prd.md`](../docs/current-projects/jworkflow-workbench-prd.md), explicitly confirmed by the owner as authoritative. [M1 evidence and open prerequisites](verification/m1.md) distinguish tested behavior from unfinished work.
+## How you use it
+
+1. **Confirm a project.** Point Workbench at an existing single-module Maven or Gradle Java project.
+   - It detects the build tool, the Java target and the jworkflow-core version, and shows any value it cannot prove
+     as *unresolved*.
+   - It reads your sources as text only, never running Maven, Gradle or your classes. It proposes `*Event` and
+     `*Listener` types and classes implementing `Command`.
+   - It does not follow arbitrary build logic or inherited build properties.
+2. **Draw the workflow.** The Blockly editor has keyboard insertion, an inspector and an outline.
+   - **Save** writes the draft to `.jworkflow/workflow.jworkflow.json`, one workflow per project. An incomplete
+     draft can be saved too.
+   - Changing your Java sources refreshes discovery automatically.
+3. **Check it.** **Generate** validates the blocks, both in the browser (Wasm rules) and with the pinned core.
+   - It shows the Groovy read-only. The **Groovy tab** also works the other way: paste Groovy and it becomes blocks.
+   - Every step action must be a discovered `Command` or a valid new Java class name, such as `ClaimAssess`.
+4. **Wire it in.** Workbench proposes the source changes: a `StepHandler` listener for each step action, and a
+   command record for each action that doesn't exist yet.
+   - You approve the complete diff as one set. It is applied with a journal and recovery, and the latest set can be
+     reverted.
+   - The plan is written to `.jworkflow/integration-plan.md`.
+   - `.gitignore` changes are shown separately and need their own approval.
+
+The bundled offline user guide is at `/guide.html`, linked in the page footer.
+
+## The terminal
+
+The terminal panel accepts these commands:
+
+| Command | Does |
+| --- | --- |
+| `/help` | Lists commands and whether they are available |
+| `/core` | Shows the pinned core version |
+| `/clear` | Deletes the current assistant conversation and starts a new one |
+| `/build` | Reviews and runs a confined, offline build without tests |
+| `/test` | Reviews and runs the full test suite, confined and offline |
+| `/cancel` | Stops the running assistant request (deleting its conversation), or the running build or test |
+| `/exit` | Shuts Workbench down |
+
+Unknown slash commands are rejected. Ctrl+C copies the selected text; it does not cancel anything.
+
+**Any other text goes to the assistant**, if `OPENAI_API_KEY` was set when Workbench started and a project is
+confirmed.
+- **Model:** the fixed `gpt-6-astra` model, over the OpenAI Responses API with `store=false`.
+- **What it sees:** only the files and workflow you share in the Assistant panel during this session.
+- **What it can do:** propose block edits, which you approve; one Undo reverts them. It has no file-edit tools.
+- **History:** conversations are saved in `.jworkflow/conversations/`.
+
+**`/build` and `/test`** run only inside an operating-system sandbox that a self-test has proven for this project in
+this session: an AppContainer with a Job Object on Windows, `sandbox-exec` on macOS.
+- **Approval:** you approve the exact command each time.
+- **Output:** kept in memory only.
+- **Limits:** on Windows they support Maven projects only (Gradle builds run outside Workbench), and macOS is not
+  yet verified.
 
 ## Development
 
-Provision the exact core snapshot from the repository root with `mvn -B -ntp -pl jworkflow-core -am install -DskipTests`. Record the revision and installed core JAR hash. Then, from this directory:
+1. From the repository root, install the core snapshot that Workbench pins:
+   `mvn -B -ntp -pl jworkflow-core -am install -DskipTests`. Record the revision and the installed core JAR's hash.
+2. Build this directory: `./mvnw -B -ntp clean package` (`mvnw.cmd` on Windows; the wrapper pins Maven 3.9.11).
 
-```sh
-./mvnw -B -ntp clean package          # mvnw.cmd on Windows
-java -jar target/jworkflow-workbench-0.1.0-SNAPSHOT.jar [projectDirectory]
-```
+This directory has its own Spring Boot build. It is not a module of the root reactor, and it does not use
+`jworkflow-jdbc`. Java 21 is the baseline. Coordinates: `org.jworkflow:jworkflow-workbench:0.1.0-SNAPSHOT`,
+package `org.jworkflow.workbench`.
 
-The optional project directory is only a suggestion; Workbench reads nothing until you confirm it in the browser. On Windows the `java` launcher passes arguments through the ANSI code page, so a JAR or project path containing characters outside it (for example `漢字`) fails or is mangled; run from inside that folder with relative paths (`java -jar jworkflow-workbench.jar .`) instead.
+| Task | Command |
+| --- | --- |
+| Tests | `mvn test` (needs no API key; add `-o` once dependencies are downloaded) |
+| Coverage gates | `mvn verify`: line ≥ 80% **and** branch ≥ 80%, on Workbench code only. Required for final MVP acceptance, not every milestone |
+| Frontend | `npm ci --ignore-scripts`, `npm run vendor`, `npm test` |
+| Real-browser suite | `mvn -Dtest=BrowserSmokeIT test` (installed Chrome; `WORKBENCH_BROWSER=msedge` for Edge) |
+| JAR smoke test | After `package`: `node scripts/jar-smoke.mjs`. It runs the JAR from a path with spaces and Unicode, on Chrome (`/exit`) and Edge (tab close). Needs `npm rebuild node-pty` once after `npm ci --ignore-scripts` |
+| Release | `node scripts/release.mjs` (output in `target/release/`) |
+| Sample projects | `mvn test -Dtest=ExampleSamplesTests -Dworkbench.samples.update=true` regenerates [`samples/`](samples/README.md) |
 
-Java 21 is the source/runtime baseline for contributor builds. The wrapper pins Maven 3.9.11. Ordinary verification is keyless and can use `-o` once dependencies are prepared. Both standalone Java coverage gates are mandatory: line ≥80% **and** branch ≥80%. No core/JDBC counters or production exclusions contribute.
+The xterm.js assets are committed with their MIT license, so users need neither Node nor a CDN.
 
-Coverage is required for final MVP acceptance, not after every milestone. Use `mvn test` for correctness checks and `mvn verify` when explicitly checking final coverage.
-Bundled xterm.js assets are committed with their MIT license; end users need neither Node nor a CDN. For frontend development run `npm ci --ignore-scripts`, `npm run vendor` and `npm test`. To run the explicit real-browser suite after npm preparation, use `mvn -Dtest=BrowserSmokeIT test`. It defaults to installed Chrome; set `WORKBENCH_BROWSER=msedge` for installed Edge. After `package`, `node scripts/jar-smoke.mjs` launches the real JAR with `java -jar` from a path with spaces and Unicode and runs the same suite on Chrome (`/exit`) and Edge (tab close); it needs `npm rebuild node-pty` once after `npm ci --ignore-scripts`.
+On Windows the `java` launcher passes arguments through the ANSI code page. A JAR or project path with characters
+outside it (for example `漢字`) fails or is mangled, so run from inside that folder with relative paths:
+`java -jar jworkflow-workbench.jar .`.
 
-## Foundation behavior and boundaries
+## Security and limits
 
-- The backend binds IPv4 loopback on an ephemeral port and launches the default browser after readiness. Its one-use bootstrap lives in the URL fragment, is immediately removed by the page, and is exchanged for a session credential. The credential travels in WebSocket headers, never a query string. Fallback links go only to an interactive console, never redirected application logs. `--workbench.browser.enabled=false` offers the console link without automatic launch.
-- Exact `/help`, `/core`, `/clear`, `/build`, `/test`, `/cancel` and `/exit` route through a bounded Spring Shell registry; unknown slash commands are rejected. Any other text goes to the assistant (see M5). The assistant has no file-edit tools; project commands are limited to the confined `/build` and `/test` templates. Ctrl+C copies selected text and does not cancel.
-- One authenticated socket owns the backend. Refresh has a 5-second reconnect grace; heartbeat loss expires at 20 seconds; an unclaimed launch expires at 120 seconds. Cleanup checks run every second. Protocol bounds are implementation values, not approved product limits for later work.
-- The frontend sanitizes terminal control characters and bounds scrollback. CSP restricts scripts/connections to this origin; xterm's generated grid styles require inline **styles**, but inline scripts remain forbidden.
-- The last-project adapter returns a path suggestion only. M1 does not confirm/open projects or read their source content.
-- `ResponsesChatModel` is the single fixed-model adapter (M5). It reads the key only at request time and never contacts the provider at startup.
+- **Network:** the backend binds IPv4 loopback on an ephemeral port and opens the default browser once it is ready.
+- **Sign-in:** a one-use bootstrap travels in the URL fragment. The page removes it immediately and exchanges it
+  for a session credential, which is sent in WebSocket headers, never in a query string.
+- **Fallback:** fallback links go only to an interactive console, never to redirected application logs.
+  `--workbench.browser.enabled=false` offers the console link without opening a browser.
+- **One browser session:** one authenticated socket owns the backend.
+  - A page refresh has 5 seconds to reconnect, heartbeat loss times out after 20 seconds, and an unclaimed launch
+    expires after 120 seconds. Clean-up checks run every second.
+  - These are implementation values, not approved product limits.
+- **Frontend:** it removes terminal control characters and bounds scrollback. The CSP allows scripts and
+  connections only from this origin. xterm's grid needs inline *styles*, but inline scripts stay forbidden.
+- **Remembered project:** the last-project preference only suggests a path; it never opens a project or reads its
+  sources.
+- **Assistant adapter:** `ResponsesChatModel` is the only model adapter. It reads the API key only when it sends a
+  request, and never contacts the provider at startup.
 
-The MVP ships as a runnable JAR, qualified on Windows x64 and macOS Apple Silicon with Chrome and Edge. Native packaging was retired on October 3, 2026. [Native acceptance](verification/native-acceptance.md) is kept as M1 history; [WB-04](verification/wb-04.md) removed the native build and records the JAR evidence.
+The MVP ships as a runnable JAR, qualified on Windows x64 and macOS Apple Silicon with Chrome and Edge. Native
+packaging was retired on October 3, 2026.
+
+## Evidence and requirements
+
+- Requirements: [`docs/current-projects/jworkflow-workbench-prd.md`](../docs/current-projects/jworkflow-workbench-prd.md),
+  confirmed by the owner as authoritative.
+- Milestone evidence: [M1](verification/m1.md) (including open prerequisites), [M3](verification/m3.md),
+  [M4](verification/m4.md), [M5](verification/m5.md), [M6](verification/m6.md), and [M7](verification/m7.md).
+- [Native acceptance](verification/native-acceptance.md) is kept as M1 history. [WB-04](verification/wb-04.md)
+  removed the native build and records the JAR evidence.
