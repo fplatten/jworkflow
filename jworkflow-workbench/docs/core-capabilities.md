@@ -1,6 +1,6 @@
 # Pinned core capability mapping for M2
 
-Profile: `org.jworkflow:jworkflow-core:0.1.0`. This document describes only mappings exercised by `CoreMappingTests`; it does not expose every core construct in the M3 palette.
+Profile: `org.jworkflow:jworkflow-core:0.1.1-SNAPSHOT`. This document describes only mappings exercised by `CoreMappingTests`; it does not expose every core construct in the M3 palette.
 
 | Workbench concept | Pinned-core contract | Semantics proved now |
 | --- | --- | --- |

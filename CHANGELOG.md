@@ -4,6 +4,10 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 [supported API](docs/guide/supported-api.md) defines what it covers. See [upgrading](docs/guide/upgrading.md) for
 migration steps.
 
+## Unreleased (0.1.1-SNAPSHOT)
+
+Nothing yet.
+
 ## 0.1.0 (2026-12-29)
 
 The first release. Artifacts are attached to the GitHub release; they are not published to Maven Central.

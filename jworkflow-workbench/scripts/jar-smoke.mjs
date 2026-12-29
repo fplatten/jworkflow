@@ -57,7 +57,7 @@ for (const [index, channel] of channels.entries()) await run(channel, index % 2 
 const fixture = path.join(proof, 'M4 fixture 漢字');
 await rm(fixture, {recursive: true, force: true});   // Every run starts from a fresh project.
 await mkdir(path.join(fixture, 'src/main/java/sample'), {recursive: true});
-await writeFile(path.join(fixture, 'pom.xml'), '<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.0</version></dependency></dependencies></project>');
+await writeFile(path.join(fixture, 'pom.xml'), '<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.1-SNAPSHOT</version></dependency></dependencies></project>');
 await writeFile(path.join(fixture, 'src/main/java/sample/OrderEvent.java'), 'package sample; public record OrderEvent(String id) {}');
 await writeFile(path.join(fixture, 'src/main/java/sample/OrderCommand.java'), 'package sample; import org.jworkflow.application.Command; public record OrderCommand(String id) implements Command {}');
 await writeFile(path.join(fixture, 'src/main/java/sample/OrderListener.java'), 'package sample; public final class OrderListener {}');

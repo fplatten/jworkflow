@@ -8,7 +8,7 @@ const browser=await chromium.launch({channel:process.env.WORKBENCH_BROWSER||'chr
 try{
   const page=await browser.newPage();await page.goto(launch);await expect(page.getByRole('status').first()).toHaveText('Connected locally');
   await page.locator('#project-root').fill(root);await page.getByRole('button',{name:'Confirm project'}).click();
-  await expect(page.locator('#build-system')).toHaveText('Maven');await expect(page.locator('#core-version')).toHaveText('0.1.0');
+  await expect(page.locator('#build-system')).toHaveText('Maven');await expect(page.locator('#core-version')).toHaveText('0.1.1-SNAPSHOT');
   await expect(page.locator('.binding')).toHaveCount(3);await page.locator('#java-package').fill('sample.workflow');
   await page.getByRole('button',{name:'Confirm packages and output'}).click();
   await page.locator('#workflow-name').fill('Incomplete order flow');await page.locator('#workflow-version').fill('0.1');

@@ -2,10 +2,10 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.1.0</version><relativePath/></parent>
-  <groupId>org.jworkflow</groupId><artifactId>jworkflow-workbench</artifactId><version>0.1.0</version>
+  <groupId>org.jworkflow</groupId><artifactId>jworkflow-workbench</artifactId><version>0.1.1-SNAPSHOT</version>
   <name>JWorkflow Workbench</name><description>Local browser-based JWorkflow authoring workbench.</description>
   <licenses><license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url></license></licenses>
-  <properties><java.version>21</java.version><spring-ai.version>2.0.0</spring-ai.version><spring-shell.version>4.0.2</spring-shell.version><jworkflow-core.version>0.1.0</jworkflow-core.version><jacoco.version>0.8.14</jacoco.version><coverage.line.minimum>0.80</coverage.line.minimum><coverage.branch.minimum>0.80</coverage.branch.minimum></properties>
+  <properties><java.version>21</java.version><spring-ai.version>2.0.0</spring-ai.version><spring-shell.version>4.0.2</spring-shell.version><jworkflow-core.version>0.1.1-SNAPSHOT</jworkflow-core.version><jacoco.version>0.8.14</jacoco.version><coverage.line.minimum>0.80</coverage.line.minimum><coverage.branch.minimum>0.80</coverage.branch.minimum></properties>
   <!-- Match the pinned core's Groovy 4 ABI instead of Boot's managed Groovy 5. -->
   <dependencies>
     <dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>${jworkflow-core.version}</version></dependency>
