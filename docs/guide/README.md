@@ -1,5 +1,8 @@
 # jworkflow guides
 
+- [How durable execution works](durability.md): transactions, variables, SQLite setup, inbox/outbox and the
+  guarantees the durable engines give.
+- [PostgreSQL](postgresql.md): tested versions, connections, migrations, storage and limits.
 - [Supported API](supported-api.md): the types covered by semantic versioning, and what `internal` means.
 - [Operations](operations.md): background workers, settings, schema migrations, leases and recovery.
 - [Threading and lifecycle](threading-and-lifecycle.md): which threads run your code, closing engines and workers,

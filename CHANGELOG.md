@@ -1,9 +1,12 @@
 # Changelog
 
-All notable changes are recorded here. The project has not been released yet; versions follow
-[Semantic Versioning](https://semver.org/) once it is. See [upgrading](docs/guide/upgrading.md) for migration steps.
+All notable changes are recorded here. Versions follow [Semantic Versioning](https://semver.org/); the
+[supported API](docs/guide/supported-api.md) defines what it covers. See [upgrading](docs/guide/upgrading.md) for
+migration steps.
 
-## Unreleased (0.1.0-SNAPSHOT)
+## 0.1.0 (2026-12-29)
+
+The first release. Artifacts are attached to the GitHub release; they are not published to Maven Central.
 
 ### Security
 
@@ -13,6 +16,22 @@ All notable changes are recorded here. The project has not been released yet; ve
 
 ### Fixed
 
+- The `contains` condition operator, accepted by the Groovy DSL, now works: a string matches a substring and a list
+  matches an element. It used to fail at run time with "Unsupported branch operator". The DSL also accepts
+  `present: true` and `absent: true`, and validation rejects unknown operators (`condition.operator.unsupported`)
+  instead of failing when the condition is first evaluated.
+- Events declared on step transitions (`then waitFor "x"`, `onSuccess(event, target)`, `onFailure(event, target)`)
+  are now published when a step handler takes the transition. They were only used to match incoming signals. When
+  the event itself arrives and completes the step, it is not published a second time.
+- The in-memory engine now uses the clock given to `WorkflowEngineBuilder.clock(...)` for timestamps, timer due times
+  and retry backoff; it always used the system clock.
+- Fork branches keep their declared order, so `branch.started` events follow the definition.
+- Definition checksums no longer depend on hash order inside the JVM. A definition containing a map with more than one
+  entry (fork branches, sub-workflow input mappings, predicate arguments, map literals passed to listeners) could get a
+  different checksum, and so a new revision, each time the process started. Checksums of other definitions are
+  unchanged. Reloading a stored revision of an affected definition already failed its checksum check whenever the hash
+  order differed from the one it was saved with; it now fails every time unless that order happened to be sorted.
+  Recreate databases that hold such revisions.
 - SQLite: an idempotent repeat now returns the snapshot and event ids recorded when the command first ran, as on
   PostgreSQL. It used to return the workflow's current state.
 - Inbox and outbox messages dead-lettered because their worker's lease kept expiring are now reported. Previously
@@ -91,6 +110,11 @@ All notable changes are recorded here. The project has not been released yet; ve
 - User guides under `docs/guide/`: operations, threading and lifecycle, DSL reference, persisted data format and
   upgrading.
 - POSIX equivalents of the PowerShell example scripts.
+- `jworkflow-example`: one runnable example, with a test, per engine capability, all written in the Groovy DSL.
+- User guides for [durable execution](docs/guide/durability.md) and [PostgreSQL](docs/guide/postgresql.md); the
+  READMEs are rewritten around worked examples.
+- JWorkflow Workbench: the full block palette, an editable Groovy tab that converts back into blocks, and one sample
+  project per example workflow.
 
 ### Build
 

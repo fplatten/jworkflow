@@ -3,8 +3,12 @@ package org.jworkflow.model;
 import org.jworkflow.engine.*;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.BiPredicate;
@@ -14,12 +18,25 @@ import java.util.function.BiPredicate;
  * application-owned and may execute inside a workflow transaction.
  */
 public final class BranchConditionEvaluator {
+    private static final Set<String> OPERATORS =
+            Set.of("eq", "ne", "neq", "gt", "gte", "lt", "lte", "contains", "present", "absent");
+
     /** Creates an evaluator with no registered host predicates. */
     public BranchConditionEvaluator() {
         // Default construction requires no additional setup.
     }
 
     private final ConcurrentMap<String, BiPredicate<Map<String, Object>, Map<String, Object>>> predicates = new ConcurrentHashMap<>();
+
+    /**
+     * Reports whether {@link #evaluate} understands a comparison operator. Definition validation uses this to reject
+     * unknown operators before a definition is activated.
+     * @param operator comparison operator, such as {@code eq} or {@code contains}
+     * @return true when the operator is supported
+     */
+    public static boolean supportsOperator(String operator) {
+        return operator != null && OPERATORS.contains(operator);
+    }
 
     /**
      * Registers a named host predicate and returns this evaluator for configuration.
@@ -49,7 +66,10 @@ public final class BranchConditionEvaluator {
      */
     public boolean evaluate(BranchCondition condition, Map<String, Object> variables) {
         Objects.requireNonNull(condition, "condition");
-        Map<String, Object> safeVariables = variables == null ? Map.of() : Map.copyOf(variables);
+        // Workflow variables may hold nulls, which Map.copyOf rejects.
+        Map<String, Object> safeVariables = variables == null
+                ? Map.of()
+                : Collections.unmodifiableMap(new LinkedHashMap<>(variables));
         if (condition.predicate() != null && !condition.predicate().isBlank()) {
             BiPredicate<Map<String, Object>, Map<String, Object>> predicate = predicates.get(condition.predicate());
             if (predicate == null) {
@@ -68,11 +88,36 @@ public final class BranchConditionEvaluator {
             case "gte" -> compare(actual, expected) >= 0;
             case "lt" -> compare(actual, expected) < 0;
             case "lte" -> compare(actual, expected) <= 0;
+            case "contains" -> contains(actual, expected);
             case "present" -> actual != null;
             case "absent" -> actual == null;
             default -> throw new WorkflowValidationException(
                     java.util.List.of("Unsupported branch operator: " + condition.operator()));
         };
+    }
+
+    /**
+     * A string contains a substring; a collection contains an element (numbers compare by value, so 3 matches
+     * 3L or 3.0). Any other value, including a missing variable, contains nothing.
+     */
+    private static boolean contains(Object actual, Object expected) {
+        if (expected == null) {
+            return false;
+        }
+        if (actual instanceof CharSequence text) {
+            return text.toString().contains(expected.toString());
+        }
+        if (actual instanceof Collection<?> values) {
+            return values.stream().anyMatch(value -> sameValue(value, expected));
+        }
+        return false;
+    }
+
+    private static boolean sameValue(Object value, Object expected) {
+        if (value instanceof Number number && expected instanceof Number expectedNumber) {
+            return new BigDecimal(number.toString()).compareTo(new BigDecimal(expectedNumber.toString())) == 0;
+        }
+        return Objects.equals(value, expected);
     }
 
     private static int compare(Object actual, Object expected) {

@@ -36,6 +36,17 @@ public record BranchCondition(
         if (variable != null && !variable.isBlank()) {
             Objects.requireNonNull(operator, "operator");
         }
-        arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
+        arguments = CanonicalText.orderedCopy(arguments);
+    }
+
+    /**
+     * Renders the condition with maps in sorted order, so the definition checksum is the same in every JVM.
+     * @return the canonical text of this condition
+     */
+    @Override
+    public String toString() {
+        return "BranchCondition[variable=" + variable + ", operator=" + operator + ", value="
+                + CanonicalText.of(value) + ", predicate=" + predicate + ", arguments="
+                + CanonicalText.of(arguments) + "]";
     }
 }

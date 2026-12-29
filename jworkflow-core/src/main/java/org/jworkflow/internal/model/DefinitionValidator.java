@@ -124,10 +124,29 @@ public final class DefinitionValidator {
             errors.add(error("gateway.type.unsupported",
                     "Only EXCLUSIVE gateways are supported, not " + node.gatewayType(), node.name()));
         }
+        node.transitions().stream()
+                .map(WorkflowTransition::condition)
+                .forEach(condition -> validateCondition(condition, node.name(), errors));
+        if (node.loop() != null) {
+            validateCondition(node.loop().whileCondition(), node.name(), errors);
+        }
         if (node.timeout() != null && (node.timeout().targetNode() == null || node.timeout().targetNode().isBlank())
                 && node.timeout().emittedEvent() == null) {
             errors.add(error("timeout.action.required",
                     "Timeout must declare a target node, an emitted event, or both", node.name()));
+        }
+    }
+
+    /** A variable comparison must use an operator the evaluator implements, or it would fail only at run time. */
+    private static void validateCondition(
+            BranchCondition condition,
+            String location,
+            ArrayList<DefinitionValidationError> errors
+    ) {
+        if (condition != null && condition.variable() != null
+                && !BranchConditionEvaluator.supportsOperator(condition.operator())) {
+            errors.add(error("condition.operator.unsupported",
+                    "Unsupported condition operator: " + condition.operator(), location));
         }
     }
 
