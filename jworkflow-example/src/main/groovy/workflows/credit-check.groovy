@@ -4,7 +4,7 @@ workflow("credit-check") {
     start at: "recordInquiry"
 
     step("recordInquiry") {
-        action "credit.inquire"
+        action "InquireCredit"
         onSuccess goTo: "decide"
     }
 
@@ -16,7 +16,7 @@ workflow("credit-check") {
 
     // Its handler always fails and there is no onFailure route, so the child ends FAILED.
     step("declineCredit") {
-        action "credit.decline"
+        action "DeclineCredit"
         onSuccess goTo: "creditApproved"
     }
 

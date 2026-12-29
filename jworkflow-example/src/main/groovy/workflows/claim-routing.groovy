@@ -5,7 +5,7 @@ workflow("claim-routing") {
     start at: "assess"
 
     step("assess") {
-        action "claim.assess"
+        action "AssessClaim"
         onSuccess goTo: "route"
     }
 

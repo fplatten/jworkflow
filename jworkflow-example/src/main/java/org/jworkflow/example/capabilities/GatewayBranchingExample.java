@@ -37,7 +37,7 @@ public final class GatewayBranchingExample {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("claim-routing"))
                 // The assess step derives a variable for the gateway to test.
-                .stepHandler("claim.assess", context -> StepResult.success(Map.of("suspectedFraud",
+                .stepHandler("AssessClaim", context -> StepResult.success(Map.of("suspectedFraud",
                         ((Number) context.variables().get("claimsLastYear")).intValue() >= 3)))
                 // (workflow variables, arguments from the DSL) -> boolean
                 .branchPredicate("isLongStandingCustomer", (variables, arguments) ->

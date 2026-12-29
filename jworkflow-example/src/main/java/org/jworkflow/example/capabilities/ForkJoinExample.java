@@ -54,7 +54,7 @@ public final class ForkJoinExample {
         List<WorkflowEvent> published = new CopyOnWriteArrayList<>();
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("order-packing"))
-                .stepHandler("order.ship", context -> StepResult.success(Map.of("carrier", "parcel-co")))
+                .stepHandler("ShipOrder", context -> StepResult.success(Map.of("carrier", "parcel-co")))
                 .eventPublisher(published::add)
                 .build()) {
             // A fork at the start node runs as soon as the instance starts.

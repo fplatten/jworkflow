@@ -50,8 +50,8 @@ public final class StepHandlersExample {
     static Outcome run() {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("invoice-processing"))
-                .stepHandler("invoice.calculate", StepHandlersExample::calculateTotals)
-                .stepHandler("credit.check", StepHandlersExample::checkCredit)
+                .stepHandler("CalculateInvoice", StepHandlersExample::calculateTotals)
+                .stepHandler("CheckCredit", StepHandlersExample::checkCredit)
                 .build()) {
             return new Outcome(
                     process(engine, "invoice-1", List.of(120, 380)),

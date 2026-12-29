@@ -5,13 +5,13 @@ workflow("invoice-processing") {
     start at: "calculateTotals"
 
     step("calculateTotals") {
-        action "invoice.calculate"
+        action "CalculateInvoice"
         onSuccess goTo: "checkCredit"
         onFailure goTo: "rejected"
     }
 
     step("checkCredit") {
-        action "credit.check"
+        action "CheckCredit"
         onSuccess goTo: "approved"
         onFailure goTo: "rejected"
     }

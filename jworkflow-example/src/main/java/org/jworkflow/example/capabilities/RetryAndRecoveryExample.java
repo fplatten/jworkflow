@@ -69,8 +69,8 @@ public final class RetryAndRecoveryExample {
                 .clock(clock)
                 .timerPollIntervalMillis(20)
                 .definitions(ExampleSupport.workflows("payment-capture"))
-                .stepHandler("payment.capture", gateway::capture)
-                .stepHandler("receipt.send", context -> customersWithoutEmail.contains(context.businessKey())
+                .stepHandler("CapturePayment", gateway::capture)
+                .stepHandler("SendReceipt", context -> customersWithoutEmail.contains(context.businessKey())
                         ? StepResult.failure("receipt.no_email", "Customer has no email address")
                         : StepResult.success(Map.of("receiptSent", true)))
                 .build()) {

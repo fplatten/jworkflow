@@ -5,7 +5,7 @@ workflow("discount-policy") {
     start at: "applyDiscount"
 
     step("applyDiscount") {
-        action "discount.tiered"
+        action "ApplyTieredDiscount"
         onSuccess goTo: "priced"
     }
 

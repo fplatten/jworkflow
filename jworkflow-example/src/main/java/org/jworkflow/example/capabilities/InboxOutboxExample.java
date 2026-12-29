@@ -108,7 +108,7 @@ public final class InboxOutboxExample {
         try (JdbcWorkflowEngine engine = (JdbcWorkflowEngine) ExampleSupport.sqlite(directory, "messaging.sqlite")
                 .timerPolling(false)
                 .definitions(ExampleSupport.workflows(WORKFLOW))
-                .stepHandler("order.dispatch", context -> StepResult.success(Map.of("dispatchedAt", "dock-4")))
+                .stepHandler("DispatchOrder", context -> StepResult.success(Map.of("dispatchedAt", "dock-4")))
                 // Inbox: one attempt, then dead-letter. Outbox: two attempts. 10 ms backoff keeps the example short.
                 .inboxRetry(1, 10, 10)
                 .outboxRetry(2, 10, 10)

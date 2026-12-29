@@ -5,7 +5,7 @@ workflow("support-ticket") {
     start at: "triage"
 
     step("triage") {
-        action "ticket.triage"
+        action "TriageTicket"
         // Emit-only: announce the breach and stay in triage.
         timeout "PT4H", emit: "ticket.sla_breached"
         onSuccess goTo: "awaitCustomer"
@@ -20,7 +20,7 @@ workflow("support-ticket") {
     }
 
     step("resolve") {
-        action "ticket.resolve"
+        action "ResolveTicket"
         // Moves on and announces it: goTo and emit can be combined.
         timeout "PT8H", goTo: "escalated", emit: "ticket.escalated"
         onSuccess goTo: "resolved"

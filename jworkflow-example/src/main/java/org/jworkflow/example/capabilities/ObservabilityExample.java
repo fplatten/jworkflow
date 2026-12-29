@@ -66,9 +66,9 @@ public final class ObservabilityExample {
 
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("invoice-processing"))
-                .stepHandler("invoice.calculate", context -> StepResult.success(Map.of("total",
+                .stepHandler("CalculateInvoice", context -> StepResult.success(Map.of("total",
                         new BigDecimal(context.variables().get("amount").toString()))))
-                .stepHandler("credit.check", context ->
+                .stepHandler("CheckCredit", context ->
                         ((BigDecimal) context.variables().get("total")).compareTo(new BigDecimal("1000")) > 0
                                 ? StepResult.failure("credit.limit_exceeded", "Over the limit")
                                 : StepResult.success())

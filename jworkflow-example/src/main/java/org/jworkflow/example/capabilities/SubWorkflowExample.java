@@ -74,9 +74,9 @@ public final class SubWorkflowExample {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 // The child is listed first, so the parent's reference to credit-check version 1 resolves.
                 .definitions(ExampleSupport.workflows("credit-check", "loan-application"))
-                .stepHandler("application.collect", context -> StepResult.success(Map.of("collected", true)))
-                .stepHandler("credit.inquire", context -> StepResult.success(Map.of("inquiryRecorded", true)))
-                .stepHandler("credit.decline", context ->
+                .stepHandler("CollectApplication", context -> StepResult.success(Map.of("collected", true)))
+                .stepHandler("InquireCredit", context -> StepResult.success(Map.of("inquiryRecorded", true)))
+                .stepHandler("DeclineCredit", context ->
                         StepResult.failure("credit.declined", "Score " + context.variables().get("score")))
                 .eventPublisher(event -> recordRouteEvent(event, routeEvents))
                 .build()) {

@@ -64,8 +64,8 @@ public final class TimeoutsExample {
                 .clock(clock)
                 .timerPollIntervalMillis(20)
                 .definitions(ExampleSupport.workflows("support-ticket"))
-                .stepHandler("ticket.triage", context -> StepResult.success(Map.of("priority", "normal")))
-                .stepHandler("ticket.resolve", context -> StepResult.success())
+                .stepHandler("TriageTicket", context -> StepResult.success(Map.of("priority", "normal")))
+                .stepHandler("ResolveTicket", context -> StepResult.success())
                 .eventPublisher(event -> recordTimeoutEvents(event, timeoutEvents))
                 .build()) {
 

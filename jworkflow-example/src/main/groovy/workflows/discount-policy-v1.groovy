@@ -5,7 +5,7 @@ workflow("discount-policy") {
     start at: "applyDiscount"
 
     step("applyDiscount") {
-        action "discount.flat"
+        action "ApplyFlatDiscount"
         onSuccess goTo: "priced"
     }
 

@@ -62,7 +62,7 @@ public final class DefinitionStylesExample {
                 .metadata("source", text.location())
                 .correlateBy("expenseId")
                 .startAt("submit")
-                .step("submit", step -> step.action("expense.submit").onSuccess("awaitApproval"))
+                .step("submit", step -> step.action("SubmitExpense").onSuccess("awaitApproval"))
                 .waitFor("awaitApproval", wait -> wait
                         .event("expense.approved")
                         .correlateBy("expenseId")
@@ -76,7 +76,7 @@ public final class DefinitionStylesExample {
     private static WorkflowSnapshot execute(WorkflowDefinition definition, String expenseId) {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definition(definition)
-                .stepHandler("expense.submit", context -> StepResult.success(Map.of("submitted", true)))
+                .stepHandler("SubmitExpense", context -> StepResult.success(Map.of("submitted", true)))
                 .build()) {
             WorkflowSnapshot started = engine.snapshot(
                     engine.start("expense-approval", expenseId, Map.of("expenseId", expenseId, "amount", 42)));

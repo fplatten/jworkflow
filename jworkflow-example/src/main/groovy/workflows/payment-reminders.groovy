@@ -12,7 +12,7 @@ workflow("payment-reminders") {
     }
 
     step("sendReminder") {
-        action "reminder.send"
+        action "SendReminder"
         // Back to the loop, which decides whether to go round again.
         onSuccess goTo: "remind"
     }

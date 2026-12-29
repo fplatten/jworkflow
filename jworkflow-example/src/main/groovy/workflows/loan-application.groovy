@@ -6,7 +6,7 @@ workflow("loan-application") {
     start at: "collectApplication"
 
     step("collectApplication") {
-        action "application.collect"
+        action "CollectApplication"
         onSuccess goTo: "checkCredit"
     }
 

@@ -5,7 +5,7 @@ workflow("document-review") {
     start at: "scan"
 
     step("scan") {
-        action "document.scan"
+        action "ScanDocument"
         // No onFailure route: a failed scan leaves the workflow FAILED.
         onSuccess goTo: "awaitReview"
     }

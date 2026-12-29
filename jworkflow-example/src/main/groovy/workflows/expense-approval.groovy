@@ -5,7 +5,7 @@ workflow("expense-approval") {
     start at: "submit"
 
     step("submit") {
-        action "expense.submit"
+        action "SubmitExpense"
         onSuccess goTo: "awaitApproval"
     }
 

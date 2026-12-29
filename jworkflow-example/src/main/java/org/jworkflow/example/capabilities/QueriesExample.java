@@ -78,7 +78,7 @@ public final class QueriesExample {
                 .clock(clock)
                 .timerPolling(false)
                 .definitions(ExampleSupport.workflows("document-review"))
-                .stepHandler("document.scan", context -> "infected".equals(context.variables().get("scanResult"))
+                .stepHandler("ScanDocument", context -> "infected".equals(context.variables().get("scanResult"))
                         ? StepResult.failure("document.infected", "Malware found")
                         : StepResult.success(Map.of("pages", 12)))
                 .build()) {

@@ -14,17 +14,17 @@ workflow("order-packing") {
 
     // Branch targets name the work a branch stands for; workers outside the engine do it.
     step("pickItems") {
-        action "items.pick"
+        action "PickItems"
         onSuccess goTo: "packed"
     }
 
     step("issueInvoice") {
-        action "invoice.issue"
+        action "IssueInvoice"
         onSuccess goTo: "packed"
     }
 
     step("ship") {
-        action "order.ship"
+        action "ShipOrder"
         onSuccess goTo: "shipped"
     }
 

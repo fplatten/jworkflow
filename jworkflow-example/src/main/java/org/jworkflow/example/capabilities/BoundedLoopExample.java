@@ -46,7 +46,7 @@ public final class BoundedLoopExample {
     static Outcome run() {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("payment-reminders"))
-                .stepHandler("reminder.send", BoundedLoopExample::sendReminder)
+                .stepHandler("SendReminder", BoundedLoopExample::sendReminder)
                 .build()) {
             // Each "reminder.due" signal is a scheduler tick. The first one enters the loop.
             WorkflowSnapshot paid = start(engine, "invoice-1");

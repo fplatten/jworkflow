@@ -57,7 +57,7 @@ public final class ListenersAndEventStartExample {
         try (WorkflowEngine engine = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("account-opening", "welcome-pack"))
                 .startWorkflowOn("account.opened", "welcome-pack")
-                .stepHandler("welcome_pack.send", context -> StepResult.success(Map.of("packSent", true)))
+                .stepHandler("SendWelcomePack", context -> StepResult.success(Map.of("packSent", true)))
                 .build()) {
             // Listeners are infrastructure objects. The DSL can only call them by their registered id.
             engine.registerListener("identityListener", new IdentityListener(engine, calls));

@@ -32,7 +32,7 @@ public final class DefinitionLifecycleExample {
                 version "2.0.0"
                 start at: "applyDiscount"
                 step("applyDiscount") {
-                    action "discount.flat"
+                    action "ApplyFlatDiscount"
                     onSuccess goTo: "nowhere"
                 }
                 end("priced")
@@ -87,8 +87,8 @@ public final class DefinitionLifecycleExample {
     static Outcome run() {
         WorkflowEngineBuilder builder = WorkflowEngine.builder()
                 .definitions(ExampleSupport.workflows("discount-policy-v1", "discount-policy-v2"))
-                .stepHandler("discount.flat", context -> StepResult.success(Map.of("discount", new BigDecimal("5"))))
-                .stepHandler("discount.tiered", context ->
+                .stepHandler("ApplyFlatDiscount", context -> StepResult.success(Map.of("discount", new BigDecimal("5"))))
+                .stepHandler("ApplyTieredDiscount", context ->
                         StepResult.success(Map.of("discount", new BigDecimal("12.5"))));
 
         // Activation validates first; a rejected replacement leaves the registered version untouched.

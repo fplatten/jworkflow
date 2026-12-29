@@ -5,7 +5,7 @@ workflow("welcome-pack") {
     start at: "sendPack"
 
     step("sendPack") {
-        action "welcome_pack.send"
+        action "SendWelcomePack"
         onSuccess goTo: "sent"
     }
 

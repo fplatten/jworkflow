@@ -5,7 +5,7 @@ workflow("order-dispatch") {
     start at: "dispatch"
 
     step("dispatch") {
-        action "order.dispatch"
+        action "DispatchOrder"
         onSuccess goTo: "dispatched"
     }
 

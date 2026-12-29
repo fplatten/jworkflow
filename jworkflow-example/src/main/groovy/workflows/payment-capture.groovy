@@ -5,14 +5,14 @@ workflow("payment-capture") {
     start at: "capturePayment"
 
     step("capturePayment") {
-        action "payment.capture"
+        action "CapturePayment"
         // Up to three attempts, 30 seconds apart. With no onFailure route, the workflow is FAILED afterwards.
         retry maxAttempts: 3, backoff: "PT30S"
         onSuccess goTo: "sendReceipt"
     }
 
     step("sendReceipt") {
-        action "receipt.send"
+        action "SendReceipt"
         onSuccess goTo: "completed"
         // A failure here is not fatal: the workflow takes this route instead.
         onFailure goTo: "completedWithoutReceipt"

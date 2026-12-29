@@ -74,7 +74,7 @@ public final class PropertiesConfigurationExample {
                 .properties(properties)
                 .timerPolling(false)
                 .definitions(ExampleSupport.workflows("expense-approval"))
-                .stepHandler("expense.submit", context -> StepResult.success(Map.of("submitted", true)))
+                .stepHandler("SubmitExpense", context -> StepResult.success(Map.of("submitted", true)))
                 .buildAndSetInstance()) {
             // Code that cannot be handed the engine can look it up.
             WorkflowEngine shared = WorkflowEngine.instance();
