@@ -104,8 +104,9 @@ class CommandsPostgresIT {
                     assertEquals(1,results.stream().filter(WorkflowOptimisticLockException.class::isInstance).count());
                     var winner=(WorkflowCommandResult)results.stream().filter(WorkflowCommandResult.class::isInstance).findFirst().orElseThrow();
                     assertEquals(2,attempts.get());assertEquals(2,count(schema.dataSource(),"workflow_command_result"));
-                    // Start plus one step.entered/step.completed/transition.taken/workflow.completed set.
-                    assertEquals(5,count(schema.dataSource(),"workflow_event"));
+                    // Start, then step.entered/step.completed/transition.taken, the transition's declared order.approved
+                    // and workflow.completed.
+                    assertEquals(6,count(schema.dataSource(),"workflow_event"));
                     assertEquals(1,count(schema.dataSource(),"workflow_timer"));
                     assertEquals(count(schema.dataSource(),"workflow_event"),count(schema.dataSource(),"workflow_outbox"));
                     assertEquals(winner.snapshot(),first.snapshot(started.workflowInstanceId()));assertSequences(schema.dataSource());
@@ -207,7 +208,7 @@ class CommandsPostgresIT {
                     var result=second.signal(signal(id,"signal",EventMessage.empty()));assertEquals(committed,result.idempotentRepeat());
                     assertEquals(committed?1:2,effects.get(),"external effects survive database rollback and may repeat on caller retry");
                     assertEquals(result.asIdempotentRepeat(),second.signal(signal(id,"signal",EventMessage.empty())));
-                    assertEquals(5,count(schema.dataSource(),"workflow_event"));assertEquals(2,count(schema.dataSource(),"workflow_command_result"));assertSequences(schema.dataSource());
+                    assertEquals(6,count(schema.dataSource(),"workflow_event"));assertEquals(2,count(schema.dataSource(),"workflow_command_result"));assertSequences(schema.dataSource());
                 }
             }
         }));
