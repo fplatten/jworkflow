@@ -54,6 +54,8 @@ final class BuildTools {
             Path executable = onPath(host, windows() ? "mvn.cmd" : "mvn");
             if (executable == null) throw new Missing("No Maven wrapper is configured and `mvn` is not on PATH.", List.of("Install Apache Maven 3.9 or later and put its bin folder on PATH, then restart Workbench."));
             mavenHome = executable.toRealPath().getParent().getParent();
+            // Homebrew's bin/mvn is a wrapper script; the installation itself is in libexec beside it.
+            if (!Files.isDirectory(mavenHome.resolve("lib")) && Files.isDirectory(mavenHome.resolve("libexec/lib"))) mavenHome = mavenHome.resolve("libexec");
             source = "Maven on PATH";
         }
         String version = jarVersion(mavenHome.resolve("lib"), "maven-core-");
@@ -175,6 +177,7 @@ final class BuildTools {
     }
 
     private static Path first(Path directory, String prefix) throws Missing, IOException {
+        if (!Files.isDirectory(directory)) throw new Missing("The build tool installation at " + directory.getParent() + " is incomplete (no " + directory.getFileName() + " folder).", List.of("Reinstall the build tool."));
         try (Stream<Path> files = Files.list(directory)) {
             return files.filter(p -> p.getFileName().toString().startsWith(prefix) && p.toString().endsWith(".jar")).sorted().findFirst()
                     .orElseThrow(() -> new Missing("The build tool installation at " + directory.getParent() + " is incomplete (" + prefix + "*.jar missing).", List.of("Reinstall the build tool.")));

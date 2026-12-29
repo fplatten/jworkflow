@@ -3,6 +3,8 @@ package org.jworkflow.workbench;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/ai")
 public final class AssistantController {
+    private static final Logger LOG = LoggerFactory.getLogger(AssistantController.class);
     private final SessionAuthority authority; private final AssistantService assistant;
     public AssistantController(SessionAuthority authority, AssistantService assistant) { this.authority = authority; this.assistant = assistant; }
 
@@ -38,7 +41,7 @@ public final class AssistantController {
         catch (IllegalStateException conflict) { return ResponseEntity.status(409).body(Map.of("error", conflict.getMessage())); }
         catch (IllegalArgumentException invalid) { return ResponseEntity.badRequest().body(Map.of("error", invalid.getMessage())); }
         catch (java.nio.file.NoSuchFileException missing) { return ResponseEntity.status(404).body(Map.of("error", missing.getMessage())); }
-        catch (IOException failure) { return ResponseEntity.internalServerError().body(Map.of("error", failure.getMessage())); }
+        catch (IOException failure) { LOG.warn("{} {} failed", request.getMethod(), request.getRequestURI(), failure); return ResponseEntity.internalServerError().body(Map.of("error", failure.getMessage())); }
     }
     @FunctionalInterface private interface Operation { Object run() throws IOException; }
 }

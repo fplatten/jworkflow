@@ -76,6 +76,27 @@ class ProposalAndToolingTests {
         return home;
     }
 
+    @Test void homebrewMavenIsFoundInLibexec() throws Exception {
+        // Homebrew: Cellar/maven/<version>/bin/mvn is a wrapper script and the installation is in libexec.
+        Path cellar = Files.createDirectories(temp.resolve("Cellar/maven/3.9.11"));
+        Files.createDirectories(cellar.resolve("bin")); Files.writeString(cellar.resolve("bin/mvn.cmd"), ""); Files.writeString(cellar.resolve("bin/mvn"), "");
+        Path libexec = fakeMaven(cellar.resolve("libexec"), "3.9.11");
+        Path home = Files.createDirectories(temp.resolve("brew-user")), root = Files.createDirectories(temp.resolve("brew-project"));
+        Map<String, String> host = Map.of("PATH", cellar.resolve("bin").toString(), "USERPROFILE", home.toString(), "HOME", home.toString(), "SystemRoot", "C:\\Windows");
+        var plan = BuildTools.plan(BuildTools.Kind.BUILD, root, "Maven", Path.of(System.getProperty("java.home")), host);
+        assertEquals("3.9.11", plan.toolVersion());
+        assertThat(plan.readOnly()).contains(libexec.toRealPath());
+    }
+
+    @Test void incompleteMavenIsReportedNotThrownAsAnIoError() throws Exception {
+        Path maven = Files.createDirectories(temp.resolve("broken-maven"));
+        Files.createDirectories(maven.resolve("bin")); Files.writeString(maven.resolve("bin/mvn.cmd"), ""); Files.writeString(maven.resolve("bin/mvn"), "");
+        Path home = Files.createDirectories(temp.resolve("broken-user")), root = Files.createDirectories(temp.resolve("broken-project"));
+        Map<String, String> host = Map.of("PATH", maven.resolve("bin").toString(), "USERPROFILE", home.toString(), "HOME", home.toString(), "SystemRoot", "C:\\Windows");
+        var missing = assertThrows(BuildTools.Missing.class, () -> BuildTools.plan(BuildTools.Kind.BUILD, root, "Maven", Path.of(System.getProperty("java.home")), host));
+        assertThat(missing.getMessage()).contains("incomplete", "lib");
+    }
+
     @Test void mavenOnPathCustomRepositoryAndJvmConfig() throws Exception {
         Path maven = fakeMaven(Files.createDirectories(temp.resolve("tools/maven")), "3.9.6");
         Path home = Files.createDirectories(temp.resolve("user"));
