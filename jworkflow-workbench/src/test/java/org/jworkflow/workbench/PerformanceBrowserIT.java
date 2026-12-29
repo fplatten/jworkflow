@@ -21,8 +21,8 @@ class PerformanceBrowserIT {
                 "package demo; import org.jworkflow.application.Command; public record DoThing(String id) implements Command {}");
         var mapper = WorkflowGenerationService.workflowJson();
         var document = mapper.createObjectNode();
-        document.put("schemaVersion", 1); document.put("documentId", "perf"); document.put("revision", 1); document.put("workbenchVersion", "0.1.1-SNAPSHOT");
-        document.put("coreProfile", "0.1.1-SNAPSHOT"); document.put("name", "Scale"); document.put("engineId", "scale"); document.put("version", "1");
+        document.put("schemaVersion", 1); document.put("documentId", "perf"); document.put("revision", 1); document.put("workbenchVersion", "0.1.1");
+        document.put("coreProfile", "0.1.1"); document.put("name", "Scale"); document.put("engineId", "scale"); document.put("version", "1");
         document.put("javaPackage", "demo"); document.put("outputDirectory", "src/main/resources/workflows");
         document.set("blockly", mapper.readTree(ScaleTests.fiveHundredBlocks()));
         Files.write(Files.createDirectories(root.resolve(".jworkflow")).resolve("workflow.jworkflow.json"), mapper.writeValueAsBytes(document));

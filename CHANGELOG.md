@@ -4,9 +4,31 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 [supported API](docs/guide/supported-api.md) defines what it covers. See [upgrading](docs/guide/upgrading.md) for
 migration steps.
 
-## Unreleased (0.1.1-SNAPSHOT)
+## 0.1.1 (2026-12-29)
 
-Nothing yet.
+A Workbench release. `jworkflow-core` and `jworkflow-jdbc` are unchanged apart from their version, so upgrading from
+0.1.0 only means changing the version.
+
+### Fixed (Workbench)
+
+- Confirming a project whose `.gitignore` is a link pointing outside it no longer fails. The project opens with the
+  `.gitignore` state shown as unavailable, and the file outside is never read or changed.
+- A Maven installed by Homebrew is now found: its `bin/mvn` is a wrapper and the installation lives in `libexec`. An
+  incomplete build tool installation is reported as such instead of failing the request.
+- Editing a field in the inspector no longer loses the edit when a late selection event rebuilt the inspector.
+- After Workbench applies or reverts source changes, its own writes no longer count as an outside change: the next
+  automatic refresh used to mark an open revert review stale and hide its approve button.
+- Project, command and assistant requests that fail with an I/O error are now logged on the server with the cause,
+  not only returned as an error.
+- The Maven wrapper `mvnw` is executable in the repository, so `./mvnw` works on macOS and Linux without `sh`.
+
+### Build
+
+- The Workbench CI passes on hosted Windows and macOS runners. On Windows it grants the sandbox read access to the
+  runner's JDK, which sits outside Program Files: the same `icacls` grant Workbench's setup review asks users to run.
+  The sandbox self-tests now pass the JDK and cache folders as read-only paths, as `/build` and `/test` do. The
+  browser tests use platform copy and select-all shortcuts, node-pty's macOS `spawn-helper` is made executable before
+  the packaged-JAR smoke, and several test timing races are closed.
 
 ## 0.1.0 (2026-12-29)
 

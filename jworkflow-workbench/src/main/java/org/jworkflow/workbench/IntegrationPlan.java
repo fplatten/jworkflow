@@ -99,7 +99,7 @@ final class IntegrationPlan {
             }
 
             md.append("## Build, resources and dependencies\n\n");
-            md.append("- Dependency: `org.jworkflow:jworkflow-core:0.1.1-SNAPSHOT`");
+            md.append("- Dependency: `org.jworkflow:jworkflow-core:0.1.1`");
             md.append(profile == null || profile.coreVersion().equals("unresolved") ? " — Workbench could not confirm it in your build file; add it if it is missing.\n" : " (found in your build file).\n");
             md.append("- Java target: ").append(profile == null ? "unresolved" : text(profile.javaTarget())).append(". Generated Java needs Java 17 or later (records).\n");
             md.append("- Workflow file: `").append(text(integration.groovyPath())).append("`").append(integration.groovyPath().startsWith("src/main/resources/")

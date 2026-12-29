@@ -11,7 +11,7 @@ class ProjectWorkspaceTests {
     @TempDir Path temp;
 
     @Test void confirmsMavenDiscoversBindingsSavesDraftAndDetectsConflict() throws Exception {
-        Path root = project("pom.xml", "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.1-SNAPSHOT</version></dependency></dependencies></project>");
+        Path root = project("pom.xml", "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.1</version></dependency></dependencies></project>");
         source(root, "example/OrderCreatedEvent.java", "package example; public record OrderCreatedEvent(String orderId, long amount) {}");
         source(root, "example/CreateOrder.java", "package example; import org.jworkflow.application.Command; public record CreateOrder(String orderId) implements Command {}");
         source(root, "example/OrderListener.java", "package example; public final class OrderListener {}");
@@ -26,7 +26,7 @@ class ProjectWorkspaceTests {
     @Test void supportsBothGradleDslAndRefreshesWithoutExecutingBuilds() throws Exception {
         for (String build : new String[]{"build.gradle", "build.gradle.kts"}) {
             Path root = temp.resolve(build.replace('.', '-')); Files.createDirectories(root);
-            Files.writeString(root.resolve(build), "java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }\ndependencies { implementation(\"org.jworkflow:jworkflow-core:0.1.1-SNAPSHOT\") }");
+            Files.writeString(root.resolve(build), "java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }\ndependencies { implementation(\"org.jworkflow:jworkflow-core:0.1.1\") }");
             source(root, "demo/InitialEvent.java", "package demo; public record InitialEvent(String id) {}");
             var workspace = workspace(); var first = workspace.confirm(root.toString());
             assertEquals(build.endsWith("kts") ? "Gradle Kotlin" : "Gradle Groovy", first.profile().buildSystem());
@@ -52,7 +52,7 @@ class ProjectWorkspaceTests {
         Path root = project("pom.xml", "<project><properties><maven.compiler.release>17</maven.compiler.release></properties></project>");
         var workspace = workspace(); workspace.confirm(root.toString());
         Path directory = root.resolve(".jworkflow"); Files.createDirectories(directory);
-        String original = "{\"schemaVersion\":1,\"documentId\":\"future\",\"revision\":1,\"workbenchVersion\":\"future\",\"coreProfile\":\"0.1.1-SNAPSHOT\",\"name\":\"x\",\"engineId\":\"x\",\"version\":\"1\",\"javaPackage\":\"\",\"outputDirectory\":\"src/main/resources/workflows\",\"blockly\":{\"blocks\":{\"blocks\":[{\"type\":\"future_block\",\"id\":\"f\"}]}}}";
+        String original = "{\"schemaVersion\":1,\"documentId\":\"future\",\"revision\":1,\"workbenchVersion\":\"future\",\"coreProfile\":\"0.1.1\",\"name\":\"x\",\"engineId\":\"x\",\"version\":\"1\",\"javaPackage\":\"\",\"outputDirectory\":\"src/main/resources/workflows\",\"blockly\":{\"blocks\":{\"blocks\":[{\"type\":\"future_block\",\"id\":\"f\"}]}}}";
         Path document = directory.resolve("workflow.jworkflow.json"); Files.writeString(document, original);
         assertThrows(ProjectWorkspace.Conflict.class, () -> workspace.saveDraft(new ProjectWorkspace.SaveDraft("future", "x", "x", "1", "", "src/main/resources/workflows", 1, ProjectWorkspace.sha(original.getBytes()), "{}")));
         assertEquals(original, Files.readString(document));
