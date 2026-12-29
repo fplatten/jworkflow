@@ -49,6 +49,8 @@ try{
   // Guarded revert restores the pre-apply state; the user's own command is untouched.
   await expect(page.getByRole('button',{name:'Review revert of last applied change'})).toBeVisible();
   await page.getByRole('button',{name:'Review revert of last applied change'}).click();await expect(page.locator('#changes-files details')).toHaveCount(4);
+  // Outlast one 2-second source refresh: the files Workbench just wrote must not invalidate the open revert review.
+  await page.waitForTimeout(2500);await expect(page.locator('#changes-state')).toHaveText('Awaiting approval');
   await page.getByRole('button',{name:'Approve revert'}).click();await expect(page.locator('#changes-state')).toHaveText('Reverted');
   for(const path of generatedFiles)if(existsSync(file(path)))throw new Error(`Revert left ${path}`);
   if(!existsSync(file('src/main/java/sample/OrderCommand.java')))throw new Error('Revert removed the user command');
