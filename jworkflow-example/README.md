@@ -25,6 +25,61 @@ workflow event -> listener -> application command -> application service -> work
 `OrderFulfillmentExample` is the composition root. It is the only place that wires application and infrastructure
 objects together.
 
+## Capability examples
+
+`org.jworkflow.example.capabilities` has one runnable example per engine capability. Each is a class with a `main`
+method and a matching test in `src/test/java/org/jworkflow/example/capabilities`. Every workflow is written in the
+Groovy DSL and lives in [`src/main/groovy/workflows`](src/main/groovy/workflows).
+
+| Example | What it shows | Workflow | Backend |
+|---|---|---|---|
+| `DefinitionStylesExample` | The same workflow from the Groovy DSL and from `WorkflowDefinitionBuilder`: equal model, equal checksum | `expense-approval` | in-memory |
+| `StepHandlersExample` | `StepHandler`, `StepContext`, `StepResult` success and failure; a throwing handler takes the failure route | `invoice-processing` | in-memory |
+| `EventCorrelationExample` | `route(...)` by instance id, business key and correlation id; ambiguous routes; fan-out; typed `CorrelationId`/`CausationId`/`TraceId` | `shipment-tracking` | SQLite |
+| `RetryAndRecoveryExample` | `retry` with backoff, `onFailure`, and an operator `RetryFailedStepCommand` on a FAILED workflow | `payment-capture` | SQLite |
+| `TimeoutsExample` | Emit-only SLA timeout, wait timeout, and step timeout with `goTo` plus `emit` | `support-ticket` | SQLite |
+| `GatewayBranchingExample` | Exclusive gateway with `eq`/`contains`/`gt`/`ne`, a `branchPredicate` with DSL arguments, and `otherwise` | `claim-routing` | in-memory |
+| `ForkJoinExample` | `branch.started` events, join signals carrying `forkExecutionId`, stale fork ids ignored, join `emit` | `order-packing` | in-memory |
+| `BoundedLoopExample` | `loop` exiting on its condition and at `maxIterations` | `payment-reminders` | in-memory |
+| `SubWorkflowExample` | Pinned child version and input mapping; completed, failed and would-wait children | `loan-application`, `credit-check` | in-memory |
+| `WorkflowCommandsExample` | Start/signal/cancel/resume commands, idempotency keys, and the typed command exceptions | `subscription` | in-memory |
+| `ListenersAndEventStartExample` | `start when:`, `run { context.listener(...) }`, listeners publishing events, `startWorkflowOn(...)` | `account-opening`, `welcome-pack` | in-memory |
+| `DefinitionLifecycleExample` | Versions side by side, a rejected replacement keeping the last good definition, DSL diagnostics | `discount-policy-v1`, `-v2` | in-memory |
+| `DurableRestartExample` | Three engine lifetimes on one database: reload without registration, and a 14-day timer firing later | `trial-period` | SQLite |
+| `InboxOutboxExample` | Inbox dedup, translation, dead-letter and reprocess; outbox destinations, retry, dead-letter and republish | `order-dispatch` | SQLite |
+| `QueriesExample` | `findByBusinessKey`, `failed`, `stuck`, pending waits/timers/outbox, `timeline`, a `WorkflowProjection` | `document-review` | SQLite |
+| `ObservabilityExample` | Custom, metrics and System.Logger observers combined; a failing observer cannot change state | `invoice-processing` | in-memory |
+| `EventRedactionExample` | `CaptureAllEventPolicy`, `FilteringEventCapturePolicy` and `MetadataOnlyEventPolicy` on stored inbox messages and variables | `shipment-tracking` | SQLite |
+| `PropertiesConfigurationExample` | An engine built from a `.properties` file, `jworkflow.setting.*`, and `buildAndSetInstance()` / `instance()` | `expense-approval` | SQLite |
+
+Things the examples make visible:
+
+- A started instance waits at its start node. A step runs when the instance receives a signal or a routed event, so
+  the examples drive their workflows with explicit signals.
+- Explicit routing (`route(...)`) and queries need a durable engine, so those examples use SQLite in a temporary
+  directory. The timer examples advance an `ExampleClock` given to `builder.clock(...)` instead of sleeping; every
+  engine type uses that clock.
+- A step's `onSuccess`/`then waitFor` event is published when a handler completes the step. The inbox/outbox example
+  routes `workflow.started` and `workflow.completed` to named outbox destinations.
+- `engine.publish(...)` on the in-memory engine is processed on the engine's event thread; the listener example
+  waits for the result.
+
+Run all of them as tests:
+
+```shell
+mvn -B -ntp -pl jworkflow-example -am verify
+```
+
+Or run one from the command line. SQLite is a runtime dependency of this module, so it is on the copied classpath:
+
+```shell
+mvn -B -ntp -pl jworkflow-example -am package -DskipTests org.apache.maven.plugins:maven-dependency-plugin:3.6.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/dependency
+# Linux / macOS
+java -cp "jworkflow-example/target/classes:jworkflow-example/target/dependency/*" org.jworkflow.example.capabilities.TimeoutsExample
+# Windows
+java -cp "jworkflow-example/target/classes;jworkflow-example/target/dependency/*" org.jworkflow.example.capabilities.TimeoutsExample
+```
+
 ## PostgreSQL restart demonstration
 
 From the repository root, with JDK 17 or 21, Maven 3.9.6 and Docker running:

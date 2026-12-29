@@ -65,7 +65,7 @@ For a runnable PostgreSQL walkthrough, see the [environment-configured restart d
 |---|---|
 | `jworkflow-core` | Domain models, commands, definition APIs, runtime, ports, query API, inbox/outbox services, and in-memory engine. |
 | `jworkflow-jdbc` | SQLite/PostgreSQL JDBC repositories, transactions, durable engine, recovery, JSON codec, and schema resources. |
-| `jworkflow-example` | Order-fulfillment examples and integration scenarios, including parallel routing and restart recovery. |
+| `jworkflow-example` | Order-fulfillment examples and integration scenarios, plus one runnable example per engine capability. |
 
 Durable engine types are `SQLITE` and `POSTGRESQL`. PostgreSQL support targets fresh deployments. MySQL, H2, SQLite-to-PostgreSQL transfer, and native JSONB/UUID conversion remain backlog work.
 
@@ -461,6 +461,8 @@ Advanced settings can be passed as `jworkflow.setting.<name>`. Prefer typed buil
 
 ## Examples
 
+- [Capability examples](jworkflow-example/README.md#capability-examples): one runnable Groovy-DSL example per
+  feature, from step handlers and gateways to durable timers, inbox/outbox, queries and redaction.
 - [Order fulfillment example](jworkflow-example/src/main/java/org/jworkflow/example/OrderFulfillmentExample.java)
 - [Groovy order workflow](jworkflow-example/src/main/groovy/workflows/order-fulfillment.groovy)
 - [Parallel-order routing test](jworkflow-example/src/test/java/org/jworkflow/example/ParallelOrderRoutingExampleTest.java)
