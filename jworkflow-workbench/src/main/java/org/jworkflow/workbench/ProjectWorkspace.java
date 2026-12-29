@@ -164,6 +164,21 @@ public final class ProjectWorkspace {
         return result;
     }
 
+    /**
+     * GEN-04: canonical Groovy for unsaved editor blocks. Pure: it needs no confirmed project, reads and writes no file,
+     * and leaves the Generate preview and plan unchanged.
+     */
+    public WorkflowGenerationService.GroovyView groovyView(GroovyRequest request) {
+        if (request.blockly() != null && request.blockly().length() > 2_097_152) throw new IllegalArgumentException("Workflow document exceeds 2 MiB.");
+        DraftView unsaved = new DraftView("", value(request.name()), value(request.engineId()), value(request.version()), value(request.javaPackage()), "", 0, "", request.blockly());
+        return new WorkflowGenerationService().view(unsaved);
+    }
+
+    /** GEN-04: converts Groovy typed in the editor into blocks, or refuses without changing anything. Pure; needs no project. */
+    public GroovyBlockConverter.Conversion convertGroovy(BlocksRequest request) {
+        return new GroovyBlockConverter().convert(request.groovy(), request.blockly());
+    }
+
     /** Whole-change-set proposal for the saved, successfully generated revision (INT-02). */
     public synchronized ChangeProposal proposeChanges(GenerateRequest request) throws IOException {
         requireRoot();
@@ -434,6 +449,8 @@ public final class ProjectWorkspace {
     public record SaveDraft(String documentId, String name, String engineId, String version, String javaPackage, String outputDirectory, long revision, String baseHash, String blockly) {}
     public record DraftView(String documentId, String name, String engineId, String version, String javaPackage, String outputDirectory, long revision, String hash, String blockly) {}
     public record GenerateRequest(long revision, String hash) {}
+    public record GroovyRequest(String name, String engineId, String version, String javaPackage, String blockly) {}
+    public record BlocksRequest(String groovy, String blockly) {}
     public record GitIgnoreProposal(String before, String after, String beforeHash, boolean alreadyPresent) {}
     public static final class Conflict extends IOException { public Conflict(String message) { super(message); } }
 }

@@ -80,6 +80,23 @@ final class IntegrationPlan {
             md.append("A generated step runs when its workflow instance receives an event or signal, not when the instance is created. ")
               .append("Start the workflow with `engine.start(\"").append(text(draft.engineId())).append("\", businessKey, variables)` and deliver the event that drives each step, ")
               .append("for example with `engine.signal(instanceId, signal)` or by publishing the event your listener receives.\n\n");
+            var needs = WorkflowGenerationService.runtimeNeeds(draft.blockly());
+            if (!needs.listeners().isEmpty() || !needs.predicates().isEmpty() || !needs.deliveredEvents().isEmpty() || !needs.forks().isEmpty() || !needs.subWorkflows().isEmpty() || !needs.emittedEvents().isEmpty()) {
+                md.append("### Also supply at runtime\n\n");
+                for (String listener : needs.listeners())
+                    md.append("- Listener `").append(text(listener)).append("`: steps call it with `run`; register it with `.listener(\"").append(text(listener)).append("\", yourListener)` on the builder. Workbench generates no code for these steps.\n");
+                for (String predicate : needs.predicates())
+                    md.append("- Predicate `").append(text(predicate)).append("`: register it with `.branchPredicate(\"").append(text(predicate)).append("\", (variables, arguments) -> …)` on the builder.\n");
+                for (String event : needs.deliveredEvents())
+                    md.append("- Event `").append(text(event)).append("`: your code publishes it (with the correlation value) so a waiting or starting instance continues.\n");
+                for (String fork : needs.forks())
+                    md.append("- Fork ").append(text(fork)).append(": the engine publishes `branch.started` per branch and does not run branch targets; signal each completed branch with its `forkExecutionId` so the join can continue.\n");
+                for (String sub : needs.subWorkflows())
+                    md.append("- Sub-workflow `").append(text(sub)).append("`: register that definition with the same engine.\n");
+                if (!needs.emittedEvents().isEmpty())
+                    md.append("- Events the workflow emits: ").append(String.join(", ", needs.emittedEvents().stream().map(e -> "`" + text(e) + "`").toList())).append(". Subscribe if your code reacts to them.\n");
+                md.append('\n');
+            }
 
             md.append("## Build, resources and dependencies\n\n");
             md.append("- Dependency: `org.jworkflow:jworkflow-core:0.1.0-SNAPSHOT`");

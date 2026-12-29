@@ -48,7 +48,8 @@ class ValidationMatrixTests {
     }
 
     @Test void stepAndBranchFieldRules() {
-        assertThat(codes(start("a", step("a", "\"NAME\":\"\"", "")))).contains("NODE_NAME_REQUIRED", "ACTION_REQUIRED", "SUCCESS_REQUIRED", "FAILURE_REQUIRED");
+        assertThat(codes(start("a", step("a", "\"NAME\":\"\"", "")))).contains("NODE_NAME_REQUIRED", "ACTION_REQUIRED", "SUCCESS_REQUIRED")
+                .doesNotContain("FAILURE_REQUIRED"); // CORE-03: without a failure route, a failed step fails the instance.
         assertThat(codes(start("a", step("a", "\"NAME\":\"a\",\"ACTION\":\"DoThing\",\"SUCCESS\":\"a\",\"FAILURE\":\"a\"", step("b", "\"NAME\":\"a\",\"ACTION\":\"DoThing\",\"SUCCESS\":\"a\",\"FAILURE\":\"a\"", "")))))
                 .contains("NODE_NAME_DUPLICATE");
         assertThat(codes(start("r", branch("\"NAME\":\"r\",\"OPERATOR\":\"like\",\"VALUE_TYPE\":\"DATE\"", "")))).contains("VARIABLE_REQUIRED", "OPERATOR_UNSUPPORTED", "LITERAL_TYPE_UNSUPPORTED", "TRUE_TARGET_REQUIRED", "FALSE_TARGET_REQUIRED");

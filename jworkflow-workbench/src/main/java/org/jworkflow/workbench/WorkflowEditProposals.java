@@ -14,7 +14,8 @@ final class WorkflowEditProposals {
     static final int MAX_OPERATIONS = 20;
     private static final int MAX_VALUE = 200;
     private static final Map<String, List<String>> FIELDS = Map.of(
-            "step", List.of("NAME", "ACTION", "SUCCESS", "FAILURE"),
+            "step", List.of("NAME", "ACTION", "SUCCESS", "FAILURE", "ON_EVENT", "SUCCESS_EVENT"),
+            "wait", List.of("NAME", "EVENT", "CORRELATE_BY", "NEXT"),
             "branch", List.of("NAME", "VARIABLE", "OPERATOR", "VALUE_TYPE", "VALUE", "TRUE_TARGET", "FALSE_TARGET"),
             "end", List.of("NAME"));
     private static final Set<String> OPERATORS = Set.of("eq", "ne", "gt", "gte", "lt", "lte", "contains");
@@ -31,9 +32,9 @@ final class WorkflowEditProposals {
                  "summary":{"type":"string","description":"One or two sentences describing the change for the user."},
                  "operations":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op"],"properties":{
                   "op":{"enum":["add_node","set_field","remove_node","set_start"]},
-                  "type":{"enum":["step","branch","end"],"description":"add_node only."},
+                  "type":{"enum":["step","branch","wait","end"],"description":"add_node only. Gateways with several routes, loops, forks, sub-workflows, retries and timeouts cannot be proposed; tell the user to add them in the editor or its Groovy tab."},
                   "after":{"type":"string","description":"add_node only: existing node name to insert after; omit to append to the end of the start block."},
-                  "fields":{"type":"object","additionalProperties":{"type":"string"},"description":"add_node only: block fields. step: NAME, ACTION (a discovered command), SUCCESS, FAILURE. branch: NAME, VARIABLE, OPERATOR (eq|ne|gt|gte|lt|lte|contains), VALUE_TYPE (STRING|NUMBER|BOOLEAN|NULL), VALUE, TRUE_TARGET, FALSE_TARGET. end: NAME."},
+                  "fields":{"type":"object","additionalProperties":{"type":"string"},"description":"add_node only: block fields. step: NAME, ACTION (a discovered command), SUCCESS, FAILURE (optional), ON_EVENT and SUCCESS_EVENT (optional subject.action event names). wait: NAME, EVENT, CORRELATE_BY (optional), NEXT. branch: NAME, VARIABLE, OPERATOR (eq|ne|gt|gte|lt|lte|contains), VALUE_TYPE (STRING|NUMBER|BOOLEAN|NULL), VALUE, TRUE_TARGET, FALSE_TARGET. end: NAME."},
                   "node":{"type":"string","description":"set_field/remove_node: existing node name."},
                   "field":{"type":"string","description":"set_field: field name valid for that node's block type."},
                   "value":{"type":"string","description":"set_field: new value; set_start: target node name."}}}}}}
@@ -67,7 +68,7 @@ final class WorkflowEditProposals {
             switch (op.path("op").asText()) {
                 case "add_node" -> {
                     String type = op.path("type").asText();
-                    if (!FIELDS.containsKey(type)) throw reject("add_node needs type step, branch or end");
+                    if (!FIELDS.containsKey(type)) throw reject("add_node needs type step, branch, wait or end");
                     String after = text(op, "after", MAX_VALUE, false);
                     if (!after.isEmpty() && !names.containsKey(after)) throw reject("add_node refers to unknown node '" + after + "'");
                     JsonNode given = op.path("fields");
@@ -89,6 +90,7 @@ final class WorkflowEditProposals {
                     String node = text(op, "node", MAX_VALUE, true), field = text(op, "field", 32, true);
                     String type = names.get(node);
                     if (type == null) throw reject("set_field refers to unknown node '" + node + "'");
+                    if (!FIELDS.containsKey(type)) throw reject("'" + node + "' is a " + type + " block, which proposals cannot edit");
                     if (!FIELDS.get(type).contains(field)) throw reject("field " + field + " is not valid for a " + type);
                     String value = value(type, field, text(op, "value", MAX_VALUE, false), commands);
                     if (field.equals("NAME")) { if (value.isBlank() || names.containsKey(value)) throw reject("rename to '" + value + "' is empty or already used"); names.remove(node); names.put(value, type); }

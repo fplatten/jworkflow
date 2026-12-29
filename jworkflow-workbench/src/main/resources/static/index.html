@@ -6,34 +6,52 @@
 <script defer src="/vendor/xterm.js"></script><script type="module" src="/terminal.js"></script></head>
 <body><header><h1>JWorkflow Workbench</h1><span id="document-state">No project</span></header>
 <p id="status" role="status">Connecting to your local workbench…</p>
-<details id="project-panel" open><summary>Project and workflow settings</summary><div class="project-content">
+<details id="project-panel" open><summary>Project folder <span class="muted">— only needed to save, generate and write files</span></summary><div class="project-content">
   <form id="project-form"><label>Project root <input id="project-root" required autocomplete="off"></label><button>Confirm project</button></form>
-  <p id="project-hint">No project files are read until you confirm this path.</p>
+  <p id="project-hint" class="muted">You can build and edit a workflow right away. Workbench reads no project file until you confirm a folder here.</p>
   <div id="project-details" hidden>
     <dl><dt>Build</dt><dd id="build-system"></dd><dt>Java</dt><dd id="java-target"></dd><dt>JWorkflow core</dt><dd id="core-version"></dd></dl>
     <div class="settings-grid"><label>Java package <input id="java-package"></label><label>Workflow output <input id="workflow-output" value="src/main/resources/workflows"></label></div>
     <div class="actions"><button id="confirm-settings" type="button">Confirm packages and output</button><button id="refresh" type="button">Refresh discovery</button></div>
     <p id="discovery-status" role="status"></p><details><summary>Discovered commands, events and listeners</summary><div id="bindings" class="bindings"></div></details>
-    <div class="settings-grid workflow-fields"><label>Workflow name <input id="workflow-name" autocomplete="off"></label><label>Engine ID <input id="engine-id" autocomplete="off"></label><label>Version <input id="workflow-version" autocomplete="off"></label></div>
     <div class="actions"><button id="review-gitignore" type="button">Review .gitignore change</button><button id="apply-gitignore" type="button" hidden>Approve .gitignore change</button></div><pre id="gitignore-diff" hidden></pre>
   </div>
 </div></details>
-<main id="authoring" hidden>
+<main id="authoring">
+  <div class="settings-grid workflow-fields"><label>Workflow name <input id="workflow-name" autocomplete="off" placeholder="Order flow"></label><label>Engine ID <input id="engine-id" autocomplete="off" placeholder="Order-flow"></label><label>Version <input id="workflow-version" autocomplete="off" placeholder="1.0.0"></label></div>
   <nav class="toolbar" aria-label="Workflow editor actions">
     <button id="save-draft" type="button">Save</button><button id="generate" type="button" class="primary">Generate</button><span class="separator"></span>
-    <label class="insert-label">Add block <select id="insert-type"><option value="workflow_step">Step</option><option value="workflow_branch">Branch</option><option value="workflow_end">End</option><option value="workflow_start">Start</option></select></label><button id="insert-block" type="button" title="Inserts after the selected block, or at the end of the Start block">Insert</button><span class="separator"></span>
+    <label class="insert-label">Add block <select id="insert-type"><option value="workflow_step">Step</option><option value="workflow_branch">Exclusive branch</option><option value="workflow_end">End</option><option value="workflow_start">Start</option><option value="workflow_wait">Wait for event</option><option value="workflow_gateway">Gateway</option><option value="gateway_when">When route (in a gateway)</option><option value="condition_compare">Comparison (in a route or loop)</option><option value="condition_predicate">Predicate (in a route or loop)</option><option value="workflow_loop">Loop</option><option value="workflow_fork">Fork</option><option value="fork_branch">Fork branch (in a fork)</option><option value="fork_join">Join (in a fork)</option><option value="workflow_subworkflow">Sub-workflow</option><option value="subworkflow_input">Sub-workflow input</option><option value="option_retry">Retry (in a step)</option><option value="option_timeout">Timeout (in a step or wait)</option></select></label><button id="insert-block" type="button" title="Inserts after the selected block, or at the end of the Start block">Insert</button><span class="separator"></span>
     <button id="undo" type="button">Undo</button><button id="redo" type="button">Redo</button><button id="duplicate" type="button">Duplicate selected</button><button id="delete-block" type="button">Delete selected</button><button id="fit" type="button">Fit</button>
     <label class="search-label">Find block <input id="block-search" type="search" placeholder="Name or action"><button id="find-block" type="button">Find</button></label>
   </nav>
-  <p id="save-status" class="state-line" role="status">No saved draft yet.</p>
+  <p id="save-status" class="state-line" role="status">Drag blocks from the palette, or open the Groovy tab and paste a workflow.</p>
   <div class="editor-layout">
-    <section class="canvas-panel" aria-labelledby="canvas-title"><h2 id="canvas-title" class="sr-only">Workflow canvas</h2><div id="blockly-editor" aria-label="Workflow block editor"></div></section>
+    <section class="canvas-panel" aria-labelledby="canvas-title"><h2 id="canvas-title" class="sr-only">Workflow canvas</h2>
+      <div class="editor-tabs" role="tablist" aria-label="Edit the workflow as"><button id="tab-blocks" type="button" role="tab" aria-selected="true" aria-controls="blocks-panel">Blocks</button><button id="tab-groovy" type="button" role="tab" aria-selected="false" aria-controls="groovy-panel" tabindex="-1">Groovy</button></div>
+      <div id="blocks-panel" role="tabpanel" aria-labelledby="tab-blocks"><div id="blockly-editor" aria-label="Workflow block editor"></div></div>
+      <div id="groovy-panel" role="tabpanel" aria-labelledby="tab-groovy" hidden>
+        <p id="groovy-status" class="state-line" role="status"></p>
+        <textarea id="groovy-editor" spellcheck="false" autocomplete="off" placeholder="workflow('order-flow') {
+  version '1.0.0'
+  start at: 'charge'
+  step('charge') {
+    action 'ChargeCard'
+    onSuccess goTo: 'done'
+    onFailure goTo: 'failed'
+  }
+  end('done')
+  end('failed')
+}" aria-label="Groovy for the current blocks. Edits convert back into blocks when you apply them." aria-describedby="groovy-status"></textarea>
+        <div class="actions"><button id="groovy-apply" type="button" class="primary">Apply to blocks</button><button id="groovy-discard" type="button">Discard Groovy edits</button></div>
+        <div id="groovy-problems" role="list"></div>
+      </div></section>
     <aside class="side-panel"><section><h2>Inspector</h2><div id="inspector"><p>Select a block to inspect it.</p></div></section>
       <section><h2>Problems <span id="problem-state" class="badge">Not generated</span></h2><div id="problems" role="list"><p>Generate to validate the saved workflow.</p></div><p id="wasm-status" class="muted"></p></section>
     </aside>
   </div>
   <section class="preview-panel"><h2>Generated Groovy preview <span id="preview-state" class="badge">Empty</span></h2><p id="replacement-status" class="muted"></p><pre id="groovy-preview" tabindex="0" aria-label="Read-only generated Groovy preview"></pre></section>
-  <section class="preview-panel" id="changes-panel" aria-labelledby="changes-title"><h2 id="changes-title">Source changes <span id="changes-state" class="badge">Not reviewed</span></h2>
+  <section class="preview-panel needs-project" hidden id="changes-panel" aria-labelledby="changes-title"><h2 id="changes-title">Source changes <span id="changes-state" class="badge">Not reviewed</span></h2>
     <p id="changes-status" class="muted" role="status">Generate a valid workflow, then review the complete source change set. Nothing is written until you approve it.</p>
     <div class="actions"><button id="review-changes" type="button" disabled>Review source changes</button><button id="review-revert" type="button" hidden>Review revert of last applied change</button></div>
     <div id="changes-review" hidden><div id="changes-summary"></div>
@@ -41,7 +59,7 @@
       <div id="changes-files"></div>
       <div class="actions"><button id="approve-changes" type="button" class="primary">Approve and apply all</button><button id="reject-changes" type="button">Reject</button></div></div>
   </section>
-  <section class="preview-panel" id="assistant-panel" aria-labelledby="assistant-title"><h2 id="assistant-title">Assistant <span id="ai-state" class="badge">Unavailable</span></h2>
+  <section class="preview-panel needs-project" hidden id="assistant-panel" aria-labelledby="assistant-title"><h2 id="assistant-title">Assistant <span id="ai-state" class="badge">Unavailable</span></h2>
     <p id="ai-status" class="muted" role="status">Type a message in the terminal to ask the assistant. Nothing is shared until you choose it below.</p>
     <div id="ai-proposal" hidden><h3>Proposed block changes</h3><p id="ai-proposal-summary"></p><ul id="ai-proposal-preview" class="change-list"></ul>
       <div class="actions"><button id="ai-approve" type="button" class="primary">Approve and apply to editor</button><button id="ai-reject" type="button">Reject</button></div></div>
@@ -51,7 +69,7 @@
       <label>Filter project files <input id="ai-file-filter" type="search" placeholder="Path contains"></label><div id="ai-files" class="ai-files"></div><p id="ai-files-note" class="muted"></p></div>
       <div><h3>Conversations</h3><p id="ai-current" class="muted"></p><div class="actions"><button id="ai-new" type="button">New conversation</button></div><ul id="ai-conversations" class="change-list"></ul></div></div>
   </section>
-  <section class="preview-panel" id="build-panel" aria-labelledby="build-title"><h2 id="build-title">Build and test <span id="build-state" class="badge">Disabled</span></h2>
+  <section class="preview-panel needs-project" hidden id="build-panel" aria-labelledby="build-title"><h2 id="build-title">Build and test <span id="build-state" class="badge">Disabled</span></h2>
     <p id="build-status" class="muted" role="status">/build and /test run only inside an OS sandbox that Workbench has proven on this machine for this project. Nothing runs without your approval of the exact command.</p>
     <div id="build-setup"></div>
     <label id="grant-row" class="inspector-row inline" hidden><input type="checkbox" id="grant-project"> <span id="grant-text"></span></label>
@@ -61,7 +79,7 @@
     <div id="command-review" hidden><h3>Command awaiting approval</h3><dl id="command-details" class="command-details"></dl><pre id="command-line" class="command-line" tabindex="0"></pre>
       <div class="actions"><button id="approve-command" type="button" class="primary">Approve and run this command</button><button id="deny-command" type="button">Deny</button></div></div>
   </section>
-  <section class="preview-panel" aria-labelledby="plan-title"><h2 id="plan-title">Integration plan <span class="muted">.jworkflow/integration-plan.md</span></h2><pre id="integration-plan" tabindex="0" aria-label="Integration plan"></pre></section>
+  <section class="preview-panel needs-project" hidden aria-labelledby="plan-title"><h2 id="plan-title">Integration plan <span class="muted">.jworkflow/integration-plan.md</span></h2><pre id="integration-plan" tabindex="0" aria-label="Integration plan"></pre></section>
 </main>
 <section class="terminal-panel"><h2>Terminal</h2><div id="terminal" aria-label="Workflow terminal"></div></section>
 <dialog id="exit-dialog" aria-labelledby="exit-title"><h2 id="exit-title">Unsaved workflow changes</h2><p>Save the current draft before shutting down Workbench?</p><div class="actions"><button id="exit-save" class="primary">Save and exit</button><button id="exit-discard">Discard and exit</button><button id="exit-cancel">Cancel</button></div><p id="exit-error" role="alert"></p></dialog>

@@ -65,7 +65,7 @@ jobs:
         working-directory: jworkflow-workbench
         shell: pwsh
         run: |
-          if ($IsWindows) { ./mvnw.cmd -o -B -ntp '-Dtest=M3BrowserSmokeIT,M4BrowserSmokeIT,M5BrowserSmokeIT,M6BrowserSmokeIT,AccessibilityBrowserIT,PerformanceBrowserIT' test } else { sh ./mvnw -o -B -ntp '-Dtest=M3BrowserSmokeIT,M4BrowserSmokeIT,M5BrowserSmokeIT,M6BrowserSmokeIT,AccessibilityBrowserIT,PerformanceBrowserIT' test }
+          if ($IsWindows) { ./mvnw.cmd -o -B -ntp '-Dtest=M3BrowserSmokeIT,M4BrowserSmokeIT,M5BrowserSmokeIT,M6BrowserSmokeIT,M8BrowserSmokeIT,AccessibilityBrowserIT,PerformanceBrowserIT' test } else { sh ./mvnw -o -B -ntp '-Dtest=M3BrowserSmokeIT,M4BrowserSmokeIT,M5BrowserSmokeIT,M6BrowserSmokeIT,M8BrowserSmokeIT,AccessibilityBrowserIT,PerformanceBrowserIT' test }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Release JAR (clean build with sentinel key, contents check, key scan, checksum)
         working-directory: jworkflow-workbench

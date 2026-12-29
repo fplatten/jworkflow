@@ -19,6 +19,8 @@ public final class ProjectController {
     @GetMapping("/draft") ResponseEntity<?> draft(HttpServletRequest request) { return execute(request, workspace::loadDraft); }
     @PutMapping("/draft") ResponseEntity<?> save(@RequestBody ProjectWorkspace.SaveDraft body, HttpServletRequest request) { return execute(request, () -> workspace.saveDraft(body)); }
     @PostMapping("/generate") ResponseEntity<?> generate(@RequestBody ProjectWorkspace.GenerateRequest body, HttpServletRequest request) { return execute(request, () -> workspace.generate(body)); }
+    @PostMapping("/groovy") ResponseEntity<?> groovy(@RequestBody ProjectWorkspace.GroovyRequest body, HttpServletRequest request) { return execute(request, () -> workspace.groovyView(body)); }
+    @PostMapping("/blocks") ResponseEntity<?> blocks(@RequestBody ProjectWorkspace.BlocksRequest body, HttpServletRequest request) { return execute(request, () -> workspace.convertGroovy(body)); }
     @PostMapping("/changes") ResponseEntity<?> proposeChanges(@RequestBody ProjectWorkspace.GenerateRequest body, HttpServletRequest request) { return execute(request, () -> workspace.proposeChanges(body)); }
     @PostMapping("/changes/apply") ResponseEntity<?> applyChanges(@RequestBody ProjectWorkspace.ApplyRequest body, HttpServletRequest request) { return execute(request, () -> workspace.applyChanges(body)); }
     @GetMapping("/changes/revert") ResponseEntity<?> proposeRevert(HttpServletRequest request) { return execute(request, workspace::proposeRevert); }

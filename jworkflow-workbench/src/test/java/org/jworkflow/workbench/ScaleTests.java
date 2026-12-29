@@ -10,7 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * AT-10 scale and timing on the declared baseline: a 500-block workflow with 100 distinct branch variables saves and
  * reopens within two seconds and generates core-accepted Groovy. Timings are written to target/performance-java.txt.
- * The supported palette nests at most two levels (start → nodes), so the 10-level nesting target has no construct to exercise.
+ * The CORE-03 palette nests at most four levels (start → gateway → when → condition); no construct reaches the 10-level target.
  */
 class ScaleTests {
     @TempDir Path temp;
@@ -66,11 +66,18 @@ class ScaleTests {
         new org.jworkflow.dsl.GroovyWorkflowDslCompiler().compile(new org.jworkflow.definition.WorkflowDefinitionText("scale.groovy", result.groovy()));
         long compileMillis = (System.nanoTime() - compileStarted) / 1_000_000;
         System.out.println("Core compile alone (second run): " + compileMillis + " ms");
+        // GEN-04 at scale: the 500-block Groovy converts back into blocks with the same block IDs.
+        long convertStarted = System.nanoTime();
+        var conversion = new GroovyBlockConverter().convert(result.groovy(), saved.blockly());
+        long convertMillis = (System.nanoTime() - convertStarted) / 1_000_000;
+        assertEquals("converted", conversion.state(), conversion.problems().toString());
+        assertEquals(blockly.split("\"id\":").length, conversion.blockly().split("\"id\":").length);
         long blocks = blockly.split("\"type\":\"workflow_").length - 1;
         assertEquals(500, blocks);
         String report = "Scale fixture: " + blocks + " blocks, 100 branch variables, one 499-node chain\n"
                 + "Save + reopen (worst of 4 warm runs): " + worstSaveReopen + " ms (budget 2000 ms)\n"
                 + "Generate incl. validation, emission and core compile: " + generateMillis + " ms (no budget; recorded for G-09)\n"
+                + "Groovy tab conversion back into blocks (compile, map, emit, recompile): " + convertMillis + " ms (no budget)\n"
                 + "Document size: " + Files.size(root.resolve(".jworkflow/workflow.jworkflow.json")) + " bytes\n";
         Files.writeString(Path.of("target", "performance-java.txt"), report);
         System.out.print(report);

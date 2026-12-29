@@ -28,7 +28,10 @@ class ProposalAndToolingTests {
         assertThat(reason("{\"summary\":\"s\",\"operations\":{}}")).contains("1 to 20");
         assertThat(reason(ops(Collections.nCopies(21, "{\"op\":\"remove_node\",\"node\":\"done\"}").toArray(String[]::new)))).contains("1 to 20");
         assertThat(reason(ops("5"))).contains("not an object");
-        assertThat(reason(ops("{\"op\":\"add_node\",\"type\":\"loop\",\"fields\":{}}"))).contains("type step, branch or end");
+        assertThat(reason(ops("{\"op\":\"add_node\",\"type\":\"loop\",\"fields\":{}}"))).contains("type step, branch, wait or end");
+        // CORE-03 blocks with nested parts (gateway, loop, fork, sub-workflow) are edited in the editor, not by proposals.
+        assertThat(assertThrows(AssistantFailure.class, () -> WorkflowEditProposals.validate(ops("{\"op\":\"set_field\",\"node\":\"g\",\"field\":\"OTHERWISE\",\"value\":\"done\"}"),
+                COMMANDS, Map.of("g", "gateway", "done", "end"), "f")).getMessage()).contains("'g' is a gateway block, which proposals cannot edit");
         assertThat(reason(ops("{\"op\":\"add_node\",\"type\":\"end\",\"after\":\"ghost\",\"fields\":{\"NAME\":\"x\"}}"))).contains("unknown node 'ghost'");
         assertThat(reason(ops("{\"op\":\"add_node\",\"type\":\"end\",\"fields\":[]}"))).contains("fields object");
         assertThat(reason(ops("{\"op\":\"add_node\",\"type\":\"end\",\"fields\":{\"ACTION\":\"Charge\"}}"))).contains("not valid for a end");

@@ -32,12 +32,14 @@
 <li><strong>Name it.</strong> Enter a workflow name and version; the engine ID follows the name. Optionally review the <code>.gitignore</code> change for <code>.jworkflow/</code>.</li>
 <li><strong>Build the flow</strong> with <strong>Add block</strong> (keyboard) or by dragging from the palette:
   <ul>
-  <li>Start names the first node.</li>
-  <li>A step runs a command and names its success and failure targets.</li>
-  <li>A branch compares a workflow variable.</li>
-  <li>An end completes the workflow.</li>
+  <li><strong>Flow:</strong> Start names the first node and, optionally, the event that starts the workflow and the variable that correlates events. A <strong>Step</strong> runs a command and names its success target and, optionally, a failure target (blank fails the workflow), an event to emit on success and the event that triggers it. Instead of a command, a step can call a listener you register (<code>run { … }</code> in Groovy); the integration plan then tells you to register it. <strong>Wait for event</strong> pauses until an event arrives. <strong>End</strong> completes the workflow.</li>
+  <li><strong>Decisions:</strong> a <strong>Gateway</strong> holds ordered <strong>When</strong> routes, each with a <strong>Comparison</strong> (variable, operator, value) or a <strong>Predicate</strong> you register in your code, plus an optional otherwise route. The first matching route wins, and each route needs its own target. The two-way <strong>Exclusive branch</strong> is still available. A <strong>Loop</strong> runs a step while a condition holds, up to a maximum number of times.</li>
+  <li><strong>Parallel:</strong> a <strong>Fork</strong> contains <strong>Branch</strong> blocks and one <strong>Join</strong>. The engine announces each branch; your code reports each branch complete, and the join then continues.</li>
+  <li><strong>Options:</strong> <strong>Retry</strong> (in a step) and <strong>Timeout</strong> (in a step or wait). A timeout goes to a node, emits an event, or both. Durations are ISO-8601, for example <code>PT30S</code>, <code>PT5M</code> or <code>P2D</code>.</li>
+  <li><strong>Sub-workflow:</strong> runs another registered workflow, passes it inputs, and routes on its success or failure, each emitting an event.</li>
   </ul>
-  The inspector edits every field, and the <strong>Blocks</strong> list selects any block.</li>
+  Routes are the "go to" fields of each block. Parallel and inclusive gateways are not offered because the core rejects them. With the keyboard, <strong>Add block</strong> puts a part (option, route, condition, branch, join or input) into the selected block. The inspector edits every field, and the <strong>Blocks</strong> list selects any block.</li>
+<li><strong>Edit as Groovy</strong> (optional, and the quickest way to start). You don't need a project first: open the <strong>Groovy</strong> tab, paste a workflow and choose <strong>Apply to blocks</strong>. The tab shows the Groovy for your current blocks, even unsaved ones. You can edit it, then choose <strong>Apply to blocks</strong> (or return to the Blocks tab). Workbench converts the text back into blocks only if the result means exactly the same workflow. The conversion is one change that Undo reverts. If the text cannot be shown as blocks, for example a parallel gateway or a syntax error, nothing changes and the problems are listed with their line numbers. Fix the text or choose <strong>Discard Groovy edits</strong>. Groovy comments and formatting are not kept, and only blocks are saved, so apply or discard Groovy edits before saving. If the blocks are incomplete, the Groovy tab lists what is missing; Groovy you apply there replaces them. To save, choose a project folder; work you built before that is kept.</li>
 <li><strong>Save</strong> whenever you like; incomplete drafts are fine. Nothing is saved automatically.</li>
 <li><strong>Generate</strong> saves, validates the saved draft and shows the Groovy preview. Errors block generation and warnings do not. Select a problem to jump to its field. A step may name a command that does not exist yet; Workbench will propose creating it.</li>
 <li><strong>Review source changes.</strong> Choose <strong>Review source changes</strong> to see every file and its full diff, then approve or reject the whole set. Nothing is written before approval.</li>
@@ -128,7 +130,8 @@
 <h2 id="limits">Limits in this version</h2>
 <ul>
 <li>One workflow per project.</li>
-<li>Blocks: start, step, two-way branch and end, up to 500 blocks. Generate takes a few seconds at that size, mostly core compilation.</li>
+<li>Blocks: every construct of the core's Groovy DSL except parallel/inclusive gateways, up to 500 blocks. Generate takes a few seconds at that size, mostly core compilation.</li>
+<li>The integration plan lists what your code must supply beyond step handlers: registered predicates, events the workflow waits for, fork branch completions and sub-workflow definitions.</li>
 <li>Workbench never generates Spring annotations, services, dispatchers or build changes.</li>
 <li>No import, export or Save As.</li>
 <li>On Windows, <code>/build</code> and <code>/test</code> support Maven only.</li>
