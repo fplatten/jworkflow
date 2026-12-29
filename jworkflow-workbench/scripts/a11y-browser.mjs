@@ -18,7 +18,7 @@ try{
   // Focus starts in the terminal (Workbench focuses it on connect); Tab must be able to leave it.
   await tabTo('#project-root');await type(root);await page.keyboard.press('Enter');
   await expect(page.locator('#build-system')).toHaveText('Maven');
-  await tabTo('#java-package');await page.keyboard.press('Control+A');await type('sample.flow');
+  await tabTo('#java-package');await page.keyboard.press('ControlOrMeta+A');await type('sample.flow');
   await tabTo('#confirm-settings');await page.keyboard.press('Enter');
   await tabTo('#workflow-name');await type('Order flow');
   await tabTo('#workflow-version');await type('1.0.0');
