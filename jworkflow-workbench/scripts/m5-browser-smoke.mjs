@@ -76,7 +76,8 @@ try{
 
   const html=await page.content();if(html.includes('test-key-not-for-browser'))throw new Error('API key reached the browser');
   await page.locator('#workflow-version').fill('1.0.0');
-  await say('/exit');ending=true;
+  // Errors from requests that shutdown rejects are expected, so ignoring starts before /exit is sent.
+  await terminal.pressSequentially('/exit');ending=true;await terminal.press('Enter');
   if(await page.locator('#exit-dialog').isVisible())await page.getByRole('button',{name:'Discard and exit'}).click();
   await expect(tree).toContainText('shutting down');
   if(errors.length)throw new Error(`Browser errors: ${errors.join('\n')}`);

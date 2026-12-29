@@ -35,12 +35,18 @@ try {
   await input.press('Control+c');
   await input.pressSequentially('lp'); await input.press('Enter');
   await expect(page.locator('#status')).toHaveText('Connected locally');
+  // Wait for the second /help to finish printing, or the copy below would include text that arrived after the selection.
+  await expect.poll(() => page.evaluate(() => {
+    window.testTerminal.selectAll();
+    return window.testTerminal.getSelection().split('/exit    shut down Workbench').length - 1;
+  })).toBe(2);
   const selected = await page.evaluate(() => {
     window.testTerminal.selectAll();
     return window.testTerminal.getSelection();
   });
   expect(selected).toContain('org.jworkflow.application.Command');
-  await page.keyboard.press('Control+c');
+  // The platform copy shortcut: Ctrl+C on Windows, Cmd+C on macOS.
+  await page.keyboard.press('ControlOrMeta+c');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(selected);
   await expect(page.locator('#terminal').getByRole('list')).not.toContainText('Ctrl+C does not cancel');
   await expect.poll(() => page.evaluate(() => window.testTerminal.hasSelection())).toBe(false);

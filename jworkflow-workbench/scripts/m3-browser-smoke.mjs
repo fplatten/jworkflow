@@ -4,8 +4,9 @@ import {readFile} from 'node:fs/promises';
 const launch=process.env.WORKBENCH_TEST_URL,root=process.env.WORKBENCH_PROJECT_ROOT,channel=process.env.WORKBENCH_BROWSER||'chrome';
 if(!launch||!root)throw new Error('M3 smoke requires launch URL and fixture root');
 const browser=await chromium.launch({channel,headless:true});
+let current;
 try{
-  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];let ending=false;
+  const page=current=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];let ending=false;
   page.on('pageerror',error=>{if(!ending)errors.push(error.message)});page.on('console',message=>{if(!ending&&message.type()==='error')errors.push(message.text())});
   await page.goto(launch);await expect(page.locator('#status')).toHaveText('Connected locally');
   await page.locator('#project-root').fill(root);await page.getByRole('button',{name:'Confirm project'}).click();
@@ -57,4 +58,10 @@ try{
   await page.locator('#workflow-version').fill('1.0.1');const terminal=page.getByRole('textbox',{name:'Terminal input'});await terminal.pressSequentially('/exit');await terminal.press('Enter');await expect(page.locator('#exit-dialog')).toBeVisible();await page.getByRole('button',{name:'Cancel'}).click();await expect(page.locator('#status')).toHaveText('Connected locally');await terminal.pressSequentially('/exit');await terminal.press('Enter');ending=true;await page.getByRole('button',{name:'Save and exit'}).click();await expect(page.locator('.xterm-accessibility-tree')).toContainText('shutting down');
   if(errors.length)throw new Error(`Browser errors: ${errors.join('\n')}`);
   console.log(`PASS M3 ${channel}: Blockly round trip, deterministic Generate, Wasm parity/fallback/mismatch/timeout, grouped Undo, keyboard insert/inspector/diagnostic focus, duplicate rename, leave warning, dirty exit`);
+}catch(error){
+  // Report what the editor held, so a failure on a CI runner says which diagnostic blocked it.
+  const state=await current?.evaluate(()=>{const ws=window.JWorkflowWorkbench?.workspace,text=id=>document.getElementById(id)?.innerText;
+    return {preview:text('preview-state'),problemState:text('problem-state'),problems:text('problems'),saveStatus:text('save-status'),
+      blocks:ws?.getAllBlocks(true).map(b=>`${b.id}:${b.type}:${b.getFieldValue('NAME')??''}:${b.getFieldValue('ACTION')??''}`)}}).catch(failure=>failure.message);
+  console.log(`M3 ${channel} state at failure: ${JSON.stringify(state)}`);throw error
 }finally{await browser.close()}

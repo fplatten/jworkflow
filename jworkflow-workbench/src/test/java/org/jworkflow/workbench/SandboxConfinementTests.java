@@ -40,7 +40,9 @@ class SandboxConfinementTests {
         Files.writeString(cache.resolve("artifact.jar"), "cached");
         sandbox.applyWorkbenchGrants(root);
         WindowsAppContainerSandbox.grantReadOnly(cache);
-        var result = SandboxSelfTest.run(sandbox, root, Path.of(System.getProperty("java.home")), List.of(cache), environment(root));
+        // Like a real build, the launch lists the JDK as read-only (BuildTools puts javaHome first).
+        Path javaHome = Path.of(System.getProperty("java.home"));
+        var result = SandboxSelfTest.run(sandbox, root, javaHome, List.of(javaHome, cache), environment(root));
         System.out.println("Windows self-test: " + result.checks());
         assertTrue(result.passed(), result.failures() + " " + result.checks());
         assertEquals("cached", Files.readString(cache.resolve("artifact.jar")));
@@ -65,7 +67,10 @@ class SandboxConfinementTests {
         Path root = Files.createDirectories(temp.resolve("project root 漢字"));
         Path cache = Files.createDirectories(temp.resolve("read-only cache"));
         Files.writeString(cache.resolve("artifact.jar"), "cached");
-        var result = SandboxSelfTest.run(sandbox, root, Path.of(System.getProperty("java.home")), List.of(cache), environment(root));
+        // Like a real build, the launch lists the JDK as read-only: a JDK outside /Library/Java (CI's tool cache,
+        // SDKMAN) is otherwise not executable in the profile.
+        Path javaHome = Path.of(System.getProperty("java.home"));
+        var result = SandboxSelfTest.run(sandbox, root, javaHome, List.of(javaHome, cache), environment(root));
         System.out.println("macOS self-test: " + result.checks());
         assertTrue(result.passed(), result.failures() + " " + result.checks());
     }

@@ -5,11 +5,19 @@
 // through the ANSI code page, which cannot carry arbitrary Unicode.
 import {spawn as spawnPty} from 'node-pty';
 import {spawn} from 'node:child_process';
-import {copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
+// node-pty 1.1.0 ships its macOS prebuilt spawn-helper without the execute bit, so every PTY spawn fails with
+// "posix_spawnp failed" until it is restored.
+if (process.platform !== 'win32') {
+  const ptyRoot = path.dirname(createRequire(import.meta.url).resolve('node-pty/package.json'));
+  for (const folder of ['build/Release', `prebuilds/${process.platform}-${process.arch}`])
+    await chmod(path.join(ptyRoot, folder, 'spawn-helper'), 0o755).catch(() => {});
+}
 const jar = (await readdir('target')).find(name => /^jworkflow-workbench-.*\.jar$/.test(name) && !name.endsWith('-plain.jar'));
 if (!jar) throw new Error('Run the Maven package phase first');
 const proof = path.resolve('target', 'jar proof 漢字');

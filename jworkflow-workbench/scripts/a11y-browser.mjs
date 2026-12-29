@@ -18,22 +18,23 @@ try{
   // Focus starts in the terminal (Workbench focuses it on connect); Tab must be able to leave it.
   await tabTo('#project-root');await type(root);await page.keyboard.press('Enter');
   await expect(page.locator('#build-system')).toHaveText('Maven');
-  await tabTo('#java-package');await page.keyboard.press('Control+A');await type('sample.flow');
+  await tabTo('#java-package');await page.keyboard.press('ControlOrMeta+A');await type('sample.flow');
   await tabTo('#confirm-settings');await page.keyboard.press('Enter');
   await tabTo('#workflow-name');await type('Order flow');
   await tabTo('#workflow-version');await type('1.0.0');
-  const insert=async(steps)=>{
-    await tabTo('#insert-type');for(const key of steps)await page.keyboard.press(key);await tabTo('#insert-block');await page.keyboard.press('Enter');
+  const insert=async(prefix)=>{
+    await tabTo('#insert-type');if(prefix)await page.keyboard.type(prefix);await tabTo('#insert-block');await page.keyboard.press('Enter');
     const deadline=Date.now()+3000;let where='';
     while(Date.now()<deadline){where=await page.evaluate(()=>{const e=document.activeElement;return e?.id?.startsWith('inspector-field-')?'ok':`${e?.tagName} id=${e?.id} class=${e?.getAttribute?.('class')} in-canvas=${!!e?.closest?.('#blockly-editor')}`});if(where==='ok')return;await page.waitForTimeout(50)}
     throw new Error(`After Insert, focus was on: ${where}`);
   };
   const fill=async values=>{for(const [index,value] of values.entries()){if(index)await page.keyboard.press('Tab');await type(value);await page.keyboard.press('Enter')}};
-  // Start (fourth option), then a step, then two ends, each configured in the inspector without the mouse.
-  await insert(['ArrowDown','ArrowDown','ArrowDown']);await expect(page.locator('#inspector-field-START')).toBeFocused();await fill(['charge']);
-  await insert(['ArrowUp','ArrowUp','ArrowUp']);await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['charge','OrderCommand','done','failed']);
-  await insert(['ArrowDown','ArrowDown']);await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['done']);
-  await insert([]);await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['failed']);
+  // Start, then a step, then two ends, each configured in the inspector without the mouse. The type is chosen by typing
+  // the start of its name: on macOS the arrow keys open a closed select instead of changing it.
+  await insert('Sta');await expect(page.locator('#inspector-field-START')).toBeFocused();await fill(['charge']);
+  await insert('Ste');await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['charge','OrderCommand','done','failed']);
+  await insert('En');await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['done']);
+  await insert('');await expect(page.locator('#inspector-field-NAME')).toBeFocused();await fill(['failed']);
   await tabTo('#save-draft');await page.keyboard.press('Enter');await expect(page.locator('#save-status')).toHaveText(/Saved revision \d+\./);
   await tabTo('#generate');await page.keyboard.press('Enter');
   await expect(page.locator('#preview-state')).not.toHaveText(/Generating|Not generated/);

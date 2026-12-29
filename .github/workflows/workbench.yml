@@ -25,6 +25,14 @@ jobs:
           distribution: temurin
           java-version: '21.0.7+6.0.LTS'
           cache: maven
+      - name: Let app containers read the JDK
+        # The sandbox tests run the JDK inside an AppContainer. Program Files grants ALL APPLICATION PACKAGES read
+        # access; the tool cache does not, so grant it here, as a user with a JDK elsewhere does when Workbench asks.
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          icacls $env:JAVA_HOME /grant '*S-1-15-2-1:(OI)(CI)(RX)' /Q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Provision core from this revision
         shell: pwsh
         run: |

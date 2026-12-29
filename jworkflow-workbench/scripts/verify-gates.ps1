@@ -9,3 +9,5 @@ try {
         Write-Output "PASS: independent $counter coverage shortfall is rejected"
     }
 } finally { Pop-Location }
+# The rejected runs above leave $LASTEXITCODE at 1; reset it so a passing check does not fail the CI step.
+$global:LASTEXITCODE = 0

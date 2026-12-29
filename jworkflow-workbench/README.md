@@ -60,7 +60,7 @@ The terminal panel accepts these commands:
 | `/cancel` | Stops the running assistant request (deleting its conversation), or the running build or test |
 | `/exit` | Shuts Workbench down |
 
-Unknown slash commands are rejected. Ctrl+C copies the selected text; it does not cancel anything.
+Unknown slash commands are rejected. Ctrl+C (Cmd+C on macOS) copies the selected text; it does not cancel anything.
 
 **Any other text goes to the assistant**, if `OPENAI_API_KEY` was set when Workbench started and a project is
 confirmed.

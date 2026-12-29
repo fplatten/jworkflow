@@ -3,6 +3,8 @@ package org.jworkflow.workbench;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/project")
 public final class ProjectController {
+    private static final Logger LOG = LoggerFactory.getLogger(ProjectController.class);
     private final SessionAuthority authority; private final ProjectWorkspace workspace;
     public ProjectController(SessionAuthority authority, ProjectWorkspace workspace) { this.authority = authority; this.workspace = workspace; }
 
@@ -34,7 +37,7 @@ public final class ProjectController {
         try { return ResponseEntity.ok(operation.run()); }
         catch (ProjectWorkspace.Conflict conflict) { return ResponseEntity.status(409).body(Map.of("error", conflict.getMessage())); }
         catch (IllegalArgumentException | IllegalStateException invalid) { return ResponseEntity.badRequest().body(Map.of("error", invalid.getMessage())); }
-        catch (IOException failure) { return ResponseEntity.internalServerError().body(Map.of("error", failure.getMessage())); }
+        catch (IOException failure) { LOG.warn("{} {} failed", request.getMethod(), request.getRequestURI(), failure); return ResponseEntity.internalServerError().body(Map.of("error", failure.getMessage())); }
     }
     @FunctionalInterface private interface Operation { Object run() throws IOException; }
 }
