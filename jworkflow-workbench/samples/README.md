@@ -14,7 +14,7 @@ From `jworkflow-workbench`:
 
 ```sh
 mvn -B -ntp package -DskipTests
-java -jar target/jworkflow-workbench-0.1.0-SNAPSHOT.jar samples/claim-routing
+java -jar target/jworkflow-workbench-0.1.0.jar samples/claim-routing
 ```
 
 Select **Confirm project**. The blocks appear in the editor. Use the Groovy tab to see the generated DSL and

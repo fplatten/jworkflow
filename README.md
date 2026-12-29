@@ -9,7 +9,8 @@ through it as your code sends it commands and events.
 - **Runs in memory** for tests and short-lived processes, or **durably on SQLite or PostgreSQL**, so a workflow can
   wait for days and survive restarts.
 - **No framework required:** no Spring, message broker, Flyway or Liquibase at runtime.
-- **Status:** MVP, version `0.1.0-SNAPSHOT`, not yet published to Maven Central.
+- **Status:** version `0.1.0`, the first release. The JARs are attached to the
+  [GitHub release](https://github.com/fplatten/jworkflow/releases/tag/v0.1.0); they are not on Maven Central.
 
 ## How it works
 
@@ -42,7 +43,7 @@ Add the core module (build it locally with `mvn install` first):
 <dependency>
     <groupId>org.jworkflow</groupId>
     <artifactId>jworkflow-core</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 

@@ -1,9 +1,12 @@
 # Changelog
 
-All notable changes are recorded here. The project has not been released yet; versions follow
-[Semantic Versioning](https://semver.org/) once it is. See [upgrading](docs/guide/upgrading.md) for migration steps.
+All notable changes are recorded here. Versions follow [Semantic Versioning](https://semver.org/); the
+[supported API](docs/guide/supported-api.md) defines what it covers. See [upgrading](docs/guide/upgrading.md) for
+migration steps.
 
-## Unreleased (0.1.0-SNAPSHOT)
+## 0.1.0 (2026-12-29)
+
+The first release. Artifacts are attached to the GitHub release; they are not published to Maven Central.
 
 ### Security
 
@@ -107,6 +110,11 @@ All notable changes are recorded here. The project has not been released yet; ve
 - User guides under `docs/guide/`: operations, threading and lifecycle, DSL reference, persisted data format and
   upgrading.
 - POSIX equivalents of the PowerShell example scripts.
+- `jworkflow-example`: one runnable example, with a test, per engine capability, all written in the Groovy DSL.
+- User guides for [durable execution](docs/guide/durability.md) and [PostgreSQL](docs/guide/postgresql.md); the
+  READMEs are rewritten around worked examples.
+- JWorkflow Workbench: the full block palette, an editable Groovy tab that converts back into blocks, and one sample
+  project per example workflow.
 
 ### Build
 

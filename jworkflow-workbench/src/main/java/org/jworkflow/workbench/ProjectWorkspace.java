@@ -133,7 +133,7 @@ public final class ProjectWorkspace {
         var mapper = WorkflowGenerationService.workflowJson();
         var document = mapper.createObjectNode();
         document.put("schemaVersion", 1); document.put("documentId", id); document.put("revision", revision);
-        document.put("workbenchVersion", "0.1.0-SNAPSHOT"); document.put("coreProfile", "0.1.0-SNAPSHOT");
+        document.put("workbenchVersion", "0.1.0"); document.put("coreProfile", "0.1.0");
         document.put("name", value(request.name())); document.put("engineId", value(request.engineId()));
         document.put("version", value(request.version())); document.put("javaPackage", value(request.javaPackage()));
         document.put("outputDirectory", confinedRelative(request.outputDirectory()));
@@ -363,7 +363,7 @@ public final class ProjectWorkspace {
         int java = detectJava(build); String core = detectCore(build);
         if (core.startsWith("${") && core.endsWith("}")) { String key = core.substring(2, core.length() - 1); Matcher property = Pattern.compile("<" + Pattern.quote(key) + ">\\s*([^<]+)\\s*</" + Pattern.quote(key) + ">").matcher(build); core = property.find() ? property.group(1).strip() : ""; }
         if (java != 0 && java < 17) throw new IllegalArgumentException("Configured Java target " + java + " is below the Java 17 minimum.");
-        if (!core.isEmpty() && !"0.1.0-SNAPSHOT".equals(core)) throw new IllegalArgumentException("Project uses jworkflow-core " + core + "; expected 0.1.0-SNAPSHOT.");
+        if (!core.isEmpty() && !"0.1.0".equals(core)) throw new IllegalArgumentException("Project uses jworkflow-core " + core + "; expected 0.1.0.");
         return new ProjectProfile(kind, java == 0 ? "unresolved" : Integer.toString(java), core.isEmpty() ? "unresolved" : core);
     }
 

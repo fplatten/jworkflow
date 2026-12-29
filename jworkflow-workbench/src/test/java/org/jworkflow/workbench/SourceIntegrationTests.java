@@ -27,7 +27,7 @@ class SourceIntegrationTests {
 
     private Path project() throws IOException {
         Path root = Files.createDirectories(temp.resolve("shop project"));
-        Files.writeString(root.resolve("pom.xml"), "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.0-SNAPSHOT</version></dependency></dependencies></project>");
+        Files.writeString(root.resolve("pom.xml"), "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.0</version></dependency></dependencies></project>");
         Path command = Files.createDirectories(root.resolve("src/main/java/shop")).resolve("OrderCommand.java");
         Files.writeString(command, "package shop;\n\nimport java.math.BigDecimal;\nimport org.jworkflow.application.Command;\n\n"
                 + "/** User-written command. */\npublic record OrderCommand(String businessKey, @Deprecated BigDecimal amount, long quantity) implements Command {}\n");

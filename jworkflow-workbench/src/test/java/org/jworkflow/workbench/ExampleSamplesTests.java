@@ -88,7 +88,7 @@ class ExampleSamplesTests {
 
             var workspace = new ProjectWorkspace(new LastProjectPreference(temp.resolve("preference-" + name(example) + ".txt")));
             ProjectWorkspace.WorkspaceState state = workspace.confirm(copy.toString());
-            assertEquals(new ProjectWorkspace.ProjectProfile("Maven", "17", "0.1.0-SNAPSHOT"), state.profile());
+            assertEquals(new ProjectWorkspace.ProjectProfile("Maven", "17", "0.1.0"), state.profile());
             assertTrue(state.draftExists());
             ProjectWorkspace.DraftView draft = workspace.loadDraft();
             assertEquals(javaPackage(name(example)), draft.javaPackage());
@@ -161,8 +161,8 @@ class ExampleSamplesTests {
         document.put("schemaVersion", 1);
         document.put("documentId", UUID.nameUUIDFromBytes(("jworkflow-sample:" + name).getBytes(StandardCharsets.UTF_8)).toString());
         document.put("revision", 1);
-        document.put("workbenchVersion", "0.1.0-SNAPSHOT");
-        document.put("coreProfile", "0.1.0-SNAPSHOT");
+        document.put("workbenchVersion", "0.1.0");
+        document.put("coreProfile", "0.1.0");
         document.put("name", conversion.engineId());
         document.put("engineId", conversion.engineId());
         document.put("version", conversion.version());
@@ -186,7 +186,7 @@ class ExampleSamplesTests {
                     <modelVersion>4.0.0</modelVersion>
                     <groupId>org.jworkflow.samples</groupId>
                     <artifactId>%1$s</artifactId>
-                    <version>0.1.0-SNAPSHOT</version>
+                    <version>0.1.0</version>
                     <properties>
                         <maven.compiler.release>17</maven.compiler.release>
                         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -195,7 +195,7 @@ class ExampleSamplesTests {
                         <dependency>
                             <groupId>org.jworkflow</groupId>
                             <artifactId>jworkflow-core</artifactId>
-                            <version>0.1.0-SNAPSHOT</version>
+                            <version>0.1.0</version>
                         </dependency>
                     </dependencies>
                 </project>

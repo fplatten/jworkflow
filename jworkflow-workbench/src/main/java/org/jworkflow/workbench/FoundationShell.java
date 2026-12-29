@@ -34,7 +34,7 @@ public final class FoundationShell {
         this.assistant = assistant;
         register("help", context -> context.outputWriter().print("JWorkflow Workbench\n/help    commands and availability\n/core    pinned core version\n/clear   delete the current conversation and start a new one\n/build   review and run a confined, offline build without tests\n/test    review and run the full configured test suite, confined and offline\n/cancel  stop the active AI request (deleting its conversation) or the running build/test\n/exit    shut down Workbench\nAny other text is sent to the AI assistant (needs OPENAI_API_KEY and a confirmed project). Ctrl+C copies selected text; it does not cancel."));
         register("clear", context -> { try { context.outputWriter().print(clear.run()); } catch (java.io.IOException failure) { context.outputWriter().print("Could not delete the conversation: " + failure.getMessage()); } });
-        register("core", context -> context.outputWriter().print("org.jworkflow:jworkflow-core:0.1.0-SNAPSHOT\n" + new CoreProbe("browser-shell").getClass().getInterfaces()[0].getName()));
+        register("core", context -> context.outputWriter().print("org.jworkflow:jworkflow-core:0.1.0\n" + new CoreProbe("browser-shell").getClass().getInterfaces()[0].getName()));
         register("cancel", context -> context.outputWriter().print("No active operation."));
         register("build", context -> context.outputWriter().print("Build and test are not available in this session."));
         register("test", context -> context.outputWriter().print("Build and test are not available in this session."));

@@ -12,7 +12,7 @@ From this directory:
 
 ```sh
 mvn -B -ntp package -DskipTests
-java -jar target/jworkflow-workbench-0.1.0-SNAPSHOT.jar samples/claim-routing
+java -jar target/jworkflow-workbench-0.1.0.jar samples/claim-routing
 ```
 
 Your browser opens on the Workbench. Select **Confirm project**, and the
@@ -83,7 +83,7 @@ this session: an AppContainer with a Job Object on Windows, `sandbox-exec` on ma
 2. Build this directory: `./mvnw -B -ntp clean package` (`mvnw.cmd` on Windows; the wrapper pins Maven 3.9.11).
 
 This directory has its own Spring Boot build. It is not a module of the root reactor, and it does not use
-`jworkflow-jdbc`. Java 21 is the baseline. Coordinates: `org.jworkflow:jworkflow-workbench:0.1.0-SNAPSHOT`,
+`jworkflow-jdbc`. Java 21 is the baseline. Coordinates: `org.jworkflow:jworkflow-workbench:0.1.0`,
 package `org.jworkflow.workbench`.
 
 | Task | Command |

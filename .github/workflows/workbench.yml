@@ -31,7 +31,7 @@ jobs:
           git rev-parse HEAD
           mvn -B -ntp -pl jworkflow-core -am install -DskipTests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-FileHash (Join-Path $HOME '.m2/repository/org/jworkflow/jworkflow-core/0.1.0-SNAPSHOT/jworkflow-core-0.1.0-SNAPSHOT.jar') -Algorithm SHA256
+          Get-FileHash (Join-Path $HOME '.m2/repository/org/jworkflow/jworkflow-core/0.1.0/jworkflow-core-0.1.0.jar') -Algorithm SHA256
       - name: Prepare frontend and verify standalone application
         working-directory: jworkflow-workbench
         shell: pwsh
@@ -50,7 +50,7 @@ jobs:
           if ($IsWindows) { Invoke-Mvnw -B -ntp verify dependency:tree '-DoutputFile=target/dependencies.txt' }
           else { Invoke-Mvnw -B -ntp package jacoco:report dependency:tree '-DoutputFile=target/dependencies.txt' }
           $tree = Get-Content target/dependencies.txt -Raw
-          if ($tree -match 'jworkflow-jdbc' -or $tree -notmatch 'org.jworkflow:jworkflow-core:jar:0.1.0-SNAPSHOT') { throw 'Core dependency boundary failed' }
+          if ($tree -match 'jworkflow-jdbc' -or $tree -notmatch 'org.jworkflow:jworkflow-core:jar:0.1.0') { throw 'Core dependency boundary failed' }
           ./scripts/verify-gates.ps1
       - name: Browser tests on installed Chrome and Edge (M1 terminal, M2 project journey)
         working-directory: jworkflow-workbench

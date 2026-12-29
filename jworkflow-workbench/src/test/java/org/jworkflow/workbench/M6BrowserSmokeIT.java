@@ -38,7 +38,7 @@ class M6BrowserSmokeIT {
         Files.createDirectories(dist.resolve("lib")); Files.writeString(dist.resolve("lib/maven-core-3.9.11.jar"), "");
         Files.createDirectories(home.resolve(".m2/repository"));
         Path root = temp.resolve("M6 project 漢字"); Files.createDirectories(root.resolve("src/main/java/sample"));
-        Files.writeString(root.resolve("pom.xml"), "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.0-SNAPSHOT</version></dependency></dependencies></project>");
+        Files.writeString(root.resolve("pom.xml"), "<project><properties><maven.compiler.release>17</maven.compiler.release></properties><dependencies><dependency><groupId>org.jworkflow</groupId><artifactId>jworkflow-core</artifactId><version>0.1.0</version></dependency></dependencies></project>");
         Files.createDirectories(root.resolve(".mvn/wrapper"));
         Files.writeString(root.resolve(".mvn/wrapper/maven-wrapper.properties"), "distributionUrl=https://x/apache-maven-3.9.11-bin.zip\n");
         Files.writeString(root.resolve("src/main/java/sample/OrderCommand.java"), "package sample; import org.jworkflow.application.Command; public record OrderCommand(String id) implements Command {}");
