@@ -429,7 +429,11 @@ public final class ProjectWorkspace {
             if (!extra.isEmpty()) throw new Conflict("Workbench supports one workflow per project, but .jworkflow/ also contains " + String.join(", ", extra) + ". Move or remove the extra documents; nothing was changed.");
         }
     }
-    private String gitIgnoreState() throws IOException { GitIgnoreProposal p = proposeGitIgnore(); return p.alreadyPresent() ? "included" : "not included"; }
+    /** A .gitignore that cannot be proposed (one linked outside the project) leaves the project usable; only its proposal is refused. */
+    private String gitIgnoreState() {
+        try { return proposeGitIgnore().alreadyPresent() ? "included" : "not included"; }
+        catch (IOException unavailable) { return "unavailable: " + unavailable.getMessage(); }
+    }
     private static String suggestedPackage(List<Binding> values) { return values.stream().map(Binding::packageName).filter(v -> !v.isBlank()).collect(java.util.stream.Collectors.groupingBy(v -> v, LinkedHashMap::new, java.util.stream.Collectors.counting())).entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(""); }
     private static String match(Pattern pattern, String source, int group) { Matcher m = pattern.matcher(source); return m.find() ? m.group(group) : ""; }
     private static int line(String source, int position) { return 1 + (int) source.substring(0, position).chars().filter(c -> c == '\n').count(); }

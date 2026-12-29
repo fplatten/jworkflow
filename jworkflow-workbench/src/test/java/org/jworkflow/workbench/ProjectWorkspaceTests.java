@@ -85,8 +85,12 @@ class ProjectWorkspaceTests {
         Path secret = Files.writeString(Files.createDirectories(temp.resolve("outside-file")).resolve("secret.txt"), "outside");
         try { Files.createSymbolicLink(root.resolve(".gitignore"), secret); }
         catch (UnsupportedOperationException | IOException unavailable) { assumeTrue(false, "File symbolic links need Developer Mode or elevation on Windows"); }
-        var workspace = workspace(); workspace.confirm(root.toString());
-        assertThrows(IOException.class, workspace::proposeGitIgnore);
+        var workspace = workspace();
+        var state = workspace.confirm(root.toString());
+        assertTrue(state.gitIgnore().startsWith("unavailable"), "the project still opens: " + state.gitIgnore());
+        IOException refused = assertThrows(IOException.class, workspace::proposeGitIgnore);
+        assertTrue(refused.getMessage().contains("escapes"), refused.getMessage());
+        assertEquals("outside", Files.readString(secret));
     }
 
     @Test void refusesToChooseAmongUnexpectedWorkflowDocuments() throws Exception {
