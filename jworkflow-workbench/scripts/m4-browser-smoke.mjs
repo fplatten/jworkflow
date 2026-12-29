@@ -54,7 +54,8 @@ try{
   if(!existsSync(file('src/main/java/sample/OrderCommand.java')))throw new Error('Revert removed the user command');
   await expect(page.getByRole('button',{name:'Review revert of last applied change'})).toBeHidden();
 
-  const terminal=page.getByRole('textbox',{name:'Terminal input'});await terminal.pressSequentially('/exit');await terminal.press('Enter');ending=true;
+  // Errors from requests that shutdown rejects are expected, so ignoring starts before /exit is sent.
+  const terminal=page.getByRole('textbox',{name:'Terminal input'});await terminal.pressSequentially('/exit');ending=true;await terminal.press('Enter');
   await expect(page.locator('.xterm-accessibility-tree')).toContainText('shutting down');
   if(errors.length)throw new Error(`Browser errors: ${errors.join('\n')}`);
   console.log(`PASS M4 ${channel}: full diff review, stale invalidation, reject writes nothing, whole-set apply, plan, guarded revert`);

@@ -35,6 +35,11 @@ try {
   await input.press('Control+c');
   await input.pressSequentially('lp'); await input.press('Enter');
   await expect(page.locator('#status')).toHaveText('Connected locally');
+  // Wait for the second /help to finish printing, or the copy below would include text that arrived after the selection.
+  await expect.poll(() => page.evaluate(() => {
+    window.testTerminal.selectAll();
+    return window.testTerminal.getSelection().split('/exit    shut down Workbench').length - 1;
+  })).toBe(2);
   const selected = await page.evaluate(() => {
     window.testTerminal.selectAll();
     return window.testTerminal.getSelection();

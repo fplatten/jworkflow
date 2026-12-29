@@ -52,7 +52,8 @@ try{
   await expect(page.locator('#build-state')).toHaveText('Cancelled');
   await expect(tree).toContainText('process tree was stopped');
 
-  await say('/exit');ending=true;
+  // Errors from requests that shutdown rejects are expected, so ignoring starts before /exit is sent.
+  await terminal.pressSequentially('/exit');ending=true;await terminal.press('Enter');
   if(await page.locator('#exit-dialog').isVisible())await page.getByRole('button',{name:'Discard and exit'}).click();
   await expect(tree).toContainText('shutting down');
   if(errors.length)throw new Error(`Browser errors: ${errors.join('\n')}`);
