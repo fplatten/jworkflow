@@ -58,7 +58,8 @@ public final class WorkflowEngineBuilder {
     private EventCapturePolicy eventCapturePolicy = CaptureAllEventPolicy.INSTANCE;
 
     /**
-     * Sets the clock used by the JDBC adapter for command, lease and recovery timing.
+     * Sets the clock every engine type uses for recorded times, timer due times and retry backoff; durable engines
+     * also use it for leases and recovery.
      * @param clock clock used for recorded times and lease/retry decisions
      * @return this builder for further configuration
      * @throws NullPointerException if clock is null
@@ -617,7 +618,8 @@ public final class WorkflowEngineBuilder {
                     workflowStartEvents,
                     listenerInstances,
                     persistence,
-                    eventCapturePolicy);
+                    eventCapturePolicy,
+                    clock);
             case SQLITE, POSTGRESQL -> createJdbcEngine(properties, definitions, eventPublisher, stepHandlers,
                     branchConditionEvaluator, workflowStartEvents, listenerInstances, lifecycleObserver, clock,
                     eventCapturePolicy);

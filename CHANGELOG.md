@@ -13,6 +13,22 @@ All notable changes are recorded here. The project has not been released yet; ve
 
 ### Fixed
 
+- The `contains` condition operator, accepted by the Groovy DSL, now works: a string matches a substring and a list
+  matches an element. It used to fail at run time with "Unsupported branch operator". The DSL also accepts
+  `present: true` and `absent: true`, and validation rejects unknown operators (`condition.operator.unsupported`)
+  instead of failing when the condition is first evaluated.
+- Events declared on step transitions (`then waitFor "x"`, `onSuccess(event, target)`, `onFailure(event, target)`)
+  are now published when a step handler takes the transition. They were only used to match incoming signals. When
+  the event itself arrives and completes the step, it is not published a second time.
+- The in-memory engine now uses the clock given to `WorkflowEngineBuilder.clock(...)` for timestamps, timer due times
+  and retry backoff; it always used the system clock.
+- Fork branches keep their declared order, so `branch.started` events follow the definition.
+- Definition checksums no longer depend on hash order inside the JVM. A definition containing a map with more than one
+  entry (fork branches, sub-workflow input mappings, predicate arguments, map literals passed to listeners) could get a
+  different checksum, and so a new revision, each time the process started. Checksums of other definitions are
+  unchanged. Reloading a stored revision of an affected definition already failed its checksum check whenever the hash
+  order differed from the one it was saved with; it now fails every time unless that order happened to be sorted.
+  Recreate databases that hold such revisions.
 - Timestamps written by the engine now come from the injected `Clock`. Command-result `created_at`, workflow
   definition `created_at`/`updated_at`, and timer `created_at`/`updated_at` (scheduled, retried, fired and cancelled)
   used the system clock even when a different clock was configured. Timer due times and lease decisions already used

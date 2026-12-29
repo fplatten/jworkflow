@@ -46,7 +46,10 @@ public final class GroovyWorkflowDslCompiler {
     private static final String TEXT_ARGUMENTS = "arguments";
     private static final String TEXT_DSL_SYNTAX = "dsl.syntax";
     private static final String TEXT_SYNTAX = "syntax";
-    private static final Set<String> OPERATORS = Set.of("eq", "ne", "gt", "gte", "lt", "lte", "contains");
+    private static final Set<String> OPERATORS =
+            Set.of("eq", "ne", "gt", "gte", "lt", "lte", "contains", "present", "absent");
+    /** Operators that test only whether the variable exists; the DSL writes them as {@code present: true}. */
+    private static final Set<String> EXISTENCE_OPERATORS = Set.of("present", "absent");
     private static final Set<String> FORBIDDEN_LISTENER_METHODS = Set.of(
             "getClass", "wait", "notify", "notifyAll", "hashCode", "equals", "toString", "clone", "finalize");
     private final DslCompilerOptions options;
@@ -429,8 +432,13 @@ public final class GroovyWorkflowDslCompiler {
         String op = a.named.keySet().stream().filter(OPERATORS::contains).findFirst()
                 .orElseThrow(() -> grammar(source, call, "condition requires a supported operator"));
         a.named(Set.of(TEXT_VARIABLE, op, "goTo"), source, call);
+        Object value = literal(a.named.get(op), source, op);
+        if (EXISTENCE_OPERATORS.contains(op)) {
+            if (!Boolean.TRUE.equals(value)) throw grammar(source, call, op + " takes true; use the other operator to negate");
+            value = null;
+        }
         return new BranchCondition(string(a.named.get(TEXT_VARIABLE), source, TEXT_VARIABLE), op,
-                literal(a.named.get(op), source, op), null, Map.of());
+                value, null, Map.of());
     }
 
     private TimeoutDefinition timeout(MethodCallExpression call, String source) {

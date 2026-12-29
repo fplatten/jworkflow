@@ -46,7 +46,7 @@ For a runnable PostgreSQL walkthrough, see the [environment-configured restart d
 - Command API for starting, signaling, retrying, canceling, and resuming workflow instances.
 - Immutable workflow definitions authored with either a fluent Java builder or a restricted Groovy DSL.
 - Steps, waits, retries, timeouts, branches, gateways, fork/join, bounded loops, sub-workflows, and terminal states.
-- Event routing by exact workflow instance or an unambiguous workflow/correlation pair.
+- Event routing by exact workflow instance or an unambiguous workflow/correlation pair. `route(...)` is provided by the SQLite and PostgreSQL engines; the in-memory engine throws `UnsupportedOperationException` from it, so signal an instance directly there.
 - Typed integration metadata through `IntegrationEvent`, `CorrelationId`, `CausationId`, and `TraceId`.
 - Definition validation, checksums, immutable revisions, activation, and last-known-good replacement behavior.
 - Durable SQLite and PostgreSQL execution using repository state as the authority rather than an in-memory mirror.
@@ -417,6 +417,12 @@ List<WorkflowInstanceSummary> failures = queries.failed(100);
 List<PendingTimerView> timers = queries.pendingTimers(100);
 List<OutboxStateView> pendingPublications = queries.pendingOutbox(100);
 ```
+
+A timeline holds the events the engine recorded for the instance (`workflow.started`, `step.completed`,
+`transition.taken` and so on). An incoming event delivered with `route(...)` or `signal(...)` shows up only through
+what it caused, not as an entry of its own; inbox messages are kept by the inbox (`JdbcWorkflowEngine.inbox(...)`).
+`pendingOutbox` lists every message not yet delivered, including `DEAD_LETTER` ones, which stay listed until they are
+republished; check `OutboxStateView.status()` to tell them apart.
 
 Custom projections may replay a workflow's ordered event history without mutating durable workflow state.
 

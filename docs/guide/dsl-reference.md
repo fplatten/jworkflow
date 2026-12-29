@@ -100,6 +100,11 @@ step("name") { ... }
 
 `sla` is not supported; use an emit-only `timeout` to announce a breach.
 
+The event named on a success transition (`then waitFor`, or `onSuccess(event, target)` in the Java builder) is
+published when a step handler completes the step. The same event, arriving as a signal, also completes the step;
+in that case it is not published again. Failure transitions declared with `onFailure(event, target)` in the Java
+builder publish their event the same way.
+
 ## waitFor
 
 ```groovy
@@ -126,8 +131,23 @@ gateway("name", type: "exclusive") {
 The first matching `when` wins; `otherwise` is the fallback. Only `exclusive` is supported: `parallel` and `inclusive`
 are rejected by validation.
 
-Conditions compare a variable with one operator: `eq`, `ne`, `gt`, `gte`, `lt`, `lte` or `contains`. A
-`predicate:` names a function registered with `WorkflowEngineBuilder.branchPredicate(...)`, with optional `arguments:`.
+Conditions compare a variable with one operator:
+
+| Operator | Matches when the variable |
+| --- | --- |
+| `eq`, `ne` | equals, or does not equal, the value |
+| `gt`, `gte`, `lt`, `lte` | compares as greater, greater or equal, less, less or equal. Numbers compare by value across types; other values must be the same comparable type. |
+| `contains` | is a string containing the value as a substring, or a list holding the value as an element. Any other value, and a missing variable, never matches. |
+| `present: true`, `absent: true` | is set to a non-null value, or is missing or null. These operators take only `true`. |
+
+```groovy
+when variable: "tags", contains: "vip", goTo: "fastTrack"
+when variable: "coupon", present: true, goTo: "applyCoupon"
+```
+
+A `predicate:` names a function registered with `WorkflowEngineBuilder.branchPredicate(...)`, with optional
+`arguments:`. The same operators are used by `loop` conditions. Validation rejects an unknown operator
+(`condition.operator.unsupported`), including one set through the Java builder.
 
 ## loop
 
@@ -157,6 +177,10 @@ A workflow instance has one current state, so branch targets are not executed by
 the engine publishes one `branch.started` event per branch (carrying a `forkExecutionId`) and waits at the join. The
 join completes when signals carrying that `forkExecutionId` report every branch in `whenComplete`.
 
+`branch.started` events are published in the order the branches are declared. A durable engine that reloads a
+definition from its database (to run an instance pinned to an older revision) gets the branches back in name order.
+Branch order is not part of the definition checksum.
+
 ## subWorkflow
 
 ```groovy
@@ -171,6 +195,10 @@ subWorkflow("checkCredit") {
 The child runs to completion inside the calling step. Only a COMPLETED child takes `onSuccess`. A child that fails or
 is cancelled takes `onFailure`, and so does a child that would have to wait for an event or timer (it is cancelled).
 Nesting is limited to 16 levels; deeper calls take `onFailure`.
+
+`input` copies parent variables into the child. Nothing is copied back: when the call returns, the parent's variables
+are unchanged, except that the engine records the child's instance id and final status under
+`__jworkflow.subWorkflow.<node>.instanceId` and `.status`. The `emit:` event of the route taken is published.
 
 ## end
 

@@ -16,5 +16,15 @@ public sealed interface ListenerArgument permits ListenerArgument.CurrentEvent, 
      * Passes a defensively copied declarative literal to a listener method.
      * @param value the value to encode or copy
      */
-    record Literal(Object value) implements ListenerArgument {}
+    record Literal(Object value) implements ListenerArgument {
+        /**
+         * Renders the literal with map keys in sorted order, so the definition checksum is the same in every JVM
+         * and after the definition is stored and reloaded.
+         * @return the canonical text of this literal
+         */
+        @Override
+        public String toString() {
+            return "Literal[value=" + CanonicalText.of(value) + "]";
+        }
+    }
 }

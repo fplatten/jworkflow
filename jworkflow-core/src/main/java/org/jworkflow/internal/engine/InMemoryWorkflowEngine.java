@@ -265,8 +265,30 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
             Map<String, StepHandler> stepHandlers, BranchConditionEvaluator branchConditionEvaluator,
             Map<String, String> workflowStartEvents, Map<String, Object> listenerInstances,
             WorkflowPersistence persistence, EventCapturePolicy eventCapturePolicy) {
+        return create(definitions, eventPublisher, stepHandlers, branchConditionEvaluator, workflowStartEvents,
+                listenerInstances, persistence, eventCapturePolicy, Clock.systemUTC());
+    }
+
+    /**
+     * Creates an engine with every collaborator supplied, including the clock used for timestamps and timers.
+     * @param definitions workflow definitions available to the engine
+     * @param eventPublisher host event sink; publication guarantees depend on the supplied implementation
+     * @param stepHandlers step handlers by action name
+     * @param branchConditionEvaluator evaluator for gateway and loop conditions
+     * @param workflowStartEvents workflow keys to start, by event name
+     * @param listenerInstances listener objects by id
+     * @param persistence optional persistence, or null
+     * @param eventCapturePolicy policy applied to events before they are recorded or published
+     * @param clock clock used for timestamps, timer due times and retry backoff
+     * @return the configured engine
+     */
+    @SuppressWarnings("java:S107") // Every collaborator is explicit, so the builder can pass them all.
+    public static InMemoryWorkflowEngine create(WorkflowDefinitionRegistry definitions, EventPublisher eventPublisher,
+            Map<String, StepHandler> stepHandlers, BranchConditionEvaluator branchConditionEvaluator,
+            Map<String, String> workflowStartEvents, Map<String, Object> listenerInstances,
+            WorkflowPersistence persistence, EventCapturePolicy eventCapturePolicy, Clock clock) {
         return new InMemoryWorkflowEngine(definitions, eventPublisher, stepHandlers, branchConditionEvaluator,
-                workflowStartEvents, listenerInstances, persistence, Clock.systemUTC(), eventCapturePolicy);
+                workflowStartEvents, listenerInstances, persistence, clock, eventCapturePolicy);
     }
 
     /**
@@ -857,7 +879,8 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
         StepHandler handler = stepHandlers.get(node.action());
         if (handler == null) {
             if (signal != null && isStepSuccessEvent(node, signal.eventType())) {
-                WorkflowSnapshot routed = routeStepSuccess(definition, snapshot, node, eventVariables);
+                // The success event has already happened, so it is not published again.
+                WorkflowSnapshot routed = routeStepSuccess(definition, snapshot, node, eventVariables, false);
                 invokeCurrentStepListener(routed, signal, event);
                 return routed;
             }
@@ -880,7 +903,7 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
                 return handleStepFailure(definition, snapshot, node,
                         merge(snapshot.variables(), stepResult.variables()), null);
             }
-            return routeStepSuccess(definition, snapshot, node, stepResult.variables());
+            return routeStepSuccess(definition, snapshot, node, stepResult.variables(), true);
         } catch (Exception exception) {
             return handleStepFailure(definition, snapshot, node, snapshot.variables(), exception);
         }
@@ -1016,11 +1039,17 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
         return match;
     }
 
+    /**
+     * Takes a step's success transition. When a handler produced the outcome, the transition's event (declared with
+     * {@code then waitFor "x"} or {@code onSuccess(event, target)}) is published; when the step completed because
+     * that event arrived, it is not published a second time.
+     */
     private WorkflowSnapshot routeStepSuccess(
             WorkflowDefinition definition,
             WorkflowSnapshot snapshot,
             WorkflowNode node,
-            Map<String, Object> variables
+            Map<String, Object> variables,
+            boolean publishTransitionEvent
     ) {
         Map<String, Object> mergedVariables = new LinkedHashMap<>(merge(snapshot.variables(), variables));
         mergedVariables.remove(retryKey(node.name()));
@@ -1035,12 +1064,22 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
                 mergedVariables);
         scheduleTimeout(definition, updated, clock.instant());
         eventPublisher.publish(simpleLifecycleEvent("step.completed", updated, Map.of("step", node.name(), TEXT_ACTION, node.action())));
+        if (publishTransitionEvent) {
+            publishTransitionEvent(transition, updated, node);
+        }
         eventPublisher.publish(simpleLifecycleEvent(TEXT_TRANSITION_TAKEN, updated, Map.of("from", node.name(), "to", transition.targetNode())));
         updated = advanceRoutingNodes(definition, updated);
         if (updated.status() == WorkflowStatus.COMPLETED) {
             eventPublisher.publish(simpleLifecycleEvent(TEXT_WORKFLOW_COMPLETED, updated, Map.of()));
         }
         return updated;
+    }
+
+    private void publishTransitionEvent(WorkflowTransition transition, WorkflowSnapshot snapshot, WorkflowNode node) {
+        if (transition.emittedEvent() != null) {
+            eventPublisher.publish(simpleLifecycleEvent(transition.emittedEvent().value(), snapshot,
+                    Map.of("step", node.name())));
+        }
     }
 
     private WorkflowSnapshot advanceWaitNode(
@@ -1078,6 +1117,7 @@ public final class InMemoryWorkflowEngine implements WorkflowEngine {
         }
         WorkflowSnapshot updated = updateStatus(snapshot, failure.targetNode(), WorkflowStatus.RUNNING, variables);
         scheduleTimeout(definition, updated, clock.instant());
+        publishTransitionEvent(failure, updated, node);
         eventPublisher.publish(simpleLifecycleEvent(
                 TEXT_TRANSITION_TAKEN,
                 updated,

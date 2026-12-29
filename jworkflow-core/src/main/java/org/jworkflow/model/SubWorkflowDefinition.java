@@ -40,7 +40,19 @@ public record SubWorkflowDefinition(
         requireText(workflowVersion, "workflowVersion");
         Objects.requireNonNull(successEvent, "successEvent");
         Objects.requireNonNull(failureEvent, "failureEvent");
-        inputMappings = inputMappings == null ? Map.of() : Map.copyOf(inputMappings);
+        inputMappings = CanonicalText.orderedCopy(inputMappings);
+    }
+
+    /**
+     * Renders the call with input mappings in sorted order, so the definition checksum is the same in every JVM.
+     * @return the canonical text of this sub-workflow call
+     */
+    @Override
+    public String toString() {
+        return "SubWorkflowDefinition[workflowName=" + workflowName + ", workflowVersion=" + workflowVersion
+                + ", inputMappings=" + CanonicalText.of(inputMappings) + ", successEvent=" + successEvent
+                + ", failureEvent=" + failureEvent + ", successTargetNode=" + successTargetNode
+                + ", failureTargetNode=" + failureTargetNode + "]";
     }
 
     private static void requireText(String value, String name) {
