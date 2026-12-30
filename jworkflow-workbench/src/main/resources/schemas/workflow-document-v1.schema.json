@@ -9,7 +9,7 @@
     "documentId": {"type": "string", "format": "uuid"},
     "revision": {"type": "integer", "minimum": 1},
     "workbenchVersion": {"type": "string"},
-    "coreProfile": {"const": "0.1.1"},
+    "coreProfile": {"const": "0.1.2-SNAPSHOT"},
     "name": {"type": "string"},
     "engineId": {"type": "string"},
     "version": {"type": "string"},

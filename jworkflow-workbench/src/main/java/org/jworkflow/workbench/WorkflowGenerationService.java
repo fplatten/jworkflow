@@ -95,7 +95,7 @@ public final class WorkflowGenerationService {
         List<SourceRange> sourceMap = checked.sourceMap();
         return new GenerationResult(draft.documentId(), draft.revision(), draft.hash(), RULESET_VERSION,
                 List.copyOf(diagnostics), sharedRules(draft, checked.parsed()), groovy, sourceMap,
-                new Compatibility("0.1.1", "Groovy restricted DSL", "Java 17+"), replacement, replacementHash,
+                new Compatibility("0.1.2-SNAPSHOT", "Groovy restricted DSL", "Java 17+"), replacement, replacementHash,
                 groovy.isEmpty() ? "blocked" : "ready");
     }
 

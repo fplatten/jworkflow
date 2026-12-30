@@ -4,6 +4,10 @@ All notable changes are recorded here. Versions follow [Semantic Versioning](htt
 [supported API](docs/guide/supported-api.md) defines what it covers. See [upgrading](docs/guide/upgrading.md) for
 migration steps.
 
+## Unreleased (0.1.2-SNAPSHOT)
+
+Nothing yet.
+
 ## 0.1.1 (2026-12-29)
 
 A Workbench release. `jworkflow-core` and `jworkflow-jdbc` are unchanged apart from their version, so upgrading from

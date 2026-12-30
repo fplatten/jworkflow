@@ -6,7 +6,7 @@
 
     <groupId>org.jworkflow</groupId>
     <artifactId>jworkflow-parent</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>org.jworkflow</name>
